@@ -73,10 +73,13 @@
       <section class="documentation-search" aria-labelledby="search-label">
         <form role="search" aria-labelledby="search-label">
           <label for="documentation-query" id="search-label">Search documentation</label>
-          <div class="documentation-search__bar">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
-            <input id="documentation-query" type="search" placeholder="Try RS-485, wiring or Home Assistant" autocomplete="off" aria-controls="documentation-results">
-            <button type="button" hidden>Clear</button>
+          <div class="documentation-search__actions">
+            <div class="documentation-search__bar">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+              <input id="documentation-query" type="search" placeholder="Try RS-485, wiring or Home Assistant" autocomplete="off" aria-controls="documentation-results">
+              <button type="button" hidden>Clear</button>
+            </div>
+            <a class="documentation-compare" href="https://ditronix.net/pages/compare-mains-power-energy-monitors" target="_blank" rel="noopener" aria-label="Compare energy monitors (opens in a new tab)">Compare energy monitors</a>
           </div>
           <p data-search-status role="status"></p>
           <ul id="documentation-results" class="documentation-search__results" hidden></ul>

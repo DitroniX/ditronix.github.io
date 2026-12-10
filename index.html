@@ -9,8 +9,8 @@
   <style>
     :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
     body { margin: 0; }
-    .site { max-width: 90rem; margin-inline: auto; }
-    header { background: #110548; color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
+    .site { max-width: 90rem; margin-inline: auto; --ditronix-footer-width: 100%; }
+    header { background: var(--ditronix-bar-background); color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
     .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
     .brand > a:first-child { flex: 0 1 14rem; min-inline-size: 0; }
     .brand img { display: block; width: 100%; height: auto; }
@@ -31,7 +31,10 @@
     nav a:first-child { background: #110548; color: #fff; }
     nav a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
-    @media (max-width: 90rem) { main { margin-inline: .75rem; } }
+    @media (max-width: 90rem) {
+      .site { --ditronix-footer-width: calc(100% - 1.5rem); }
+      main { margin-inline: .75rem; }
+    }
   </style>
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
   <script src="/assets/ditronix-theme.js"></script>

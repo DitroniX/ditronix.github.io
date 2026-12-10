@@ -5,7 +5,7 @@ class DitronixFooter extends HTMLElement {
     const shadow = this.attachShadow({ mode: 'open' });
     shadow.innerHTML = `
       <style>
-        :host { display: block; max-width: 88.5rem; margin: .75rem auto; padding-inline: .75rem; }
+        :host { display: block; width: var(--ditronix-footer-width, min(calc(100% - 2rem), var(--ditronix-document-width, 76rem))); margin: .75rem auto; }
         footer {
           display: grid;
           grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -13,7 +13,7 @@ class DitronixFooter extends HTMLElement {
           gap: .5rem 1rem;
           padding: .75rem clamp(1rem, 4vw, 2.5rem);
           border-radius: .75rem;
-          background: #110548;
+          background: var(--ditronix-bar-background, #241841);
           color: #fff;
           font: .9rem/1.5 system-ui, sans-serif;
         }

@@ -1,3 +1,8 @@
+:root {
+  --ditronix-bar-background: #241841;
+  --ditronix-document-width: 76rem;
+}
+
 ditronix-theme label {
   display: inline-flex;
   align-items: center;

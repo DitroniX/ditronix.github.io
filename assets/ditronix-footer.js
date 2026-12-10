@@ -8,6 +8,37 @@ const socialLinks = [
   { name: 'Hackster', url: 'https://www.hackster.io/DitroniX', icon: 'hackster' },
 ];
 
+const measurementId = 'G-MM2DPLLY5M';
+const analyticsPreference = 'ditronix-analytics';
+const analyticsDisabled = 'ga-disable-' + measurementId;
+let analyticsStarted = false;
+
+function analyticsAllowed() {
+  try {
+    return localStorage.getItem(analyticsPreference) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+function startAnalytics() {
+  window[analyticsDisabled] = false;
+  if (analyticsStarted) return;
+  analyticsStarted = true;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', measurementId, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: location.origin + location.pathname,
+  });
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+  document.head.append(tag);
+}
+
 class DitronixFooter extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return;
@@ -27,8 +58,9 @@ class DitronixFooter extends HTMLElement {
           color: #fff;
           font: .9rem/1.5 system-ui, sans-serif;
         }
-        a { color: inherit; text-underline-offset: .15em; }
-        a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        a, button { color: inherit; text-underline-offset: .15em; }
+        button { border: 0; background: none; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+        :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
         nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
         .footer-pages { justify-content: flex-end; }
         .social-links { gap: .25rem; }
@@ -53,9 +85,22 @@ class DitronixFooter extends HTMLElement {
           <a href="/">DitroniX Documentation</a>
           <a href="https://ditronix.net/pages/contact" target="_blank" rel="noopener" aria-label="Contact (opens in a new tab)">Contact</a>
           <a href="/sitemap.html">Sitemap</a>
+          <button type="button" aria-pressed="false" title="Allow Google Analytics to measure visits, downloads and outbound links">Analytics</button>
         </nav>
       </footer>
     `;
+    const analyticsButton = shadow.querySelector('button');
+    const updateAnalytics = (enabled) => {
+      analyticsButton.setAttribute('aria-pressed', String(enabled));
+      if (enabled) startAnalytics();
+      else window[analyticsDisabled] = true;
+    };
+    updateAnalytics(analyticsAllowed());
+    analyticsButton.addEventListener('click', () => {
+      const enabled = analyticsButton.getAttribute('aria-pressed') !== 'true';
+      try { localStorage.setItem(analyticsPreference, enabled ? 'on' : 'off'); } catch { /* Apply for this page only. */ }
+      updateAnalytics(enabled);
+    });
   }
 }
 

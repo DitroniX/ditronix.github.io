@@ -38,7 +38,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     : '<a href="./">' + escape(project) + '</a>';
   return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+    '<meta http-equiv="Content-Security-Policy" content="script-src \'self\' https://www.googletagmanager.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
     '<title>' + escape(title) + ' | DitroniX</title><link rel="canonical" href="' + origin + url + '">' +
     '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css">' +
     '<script src="/assets/ditronix-theme.js"></script></head><body>' +

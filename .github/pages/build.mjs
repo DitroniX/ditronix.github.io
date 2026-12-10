@@ -196,8 +196,9 @@ for (const result of await Promise.all(projects.map(renderProject))) {
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImage ? '<img src="' + cardImage + '" alt="">' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
-    '<nav aria-label="' + escape(project) + ' links"><a href="' + route + '">Documentation</a> ' +
-    '<a href="' + repoUrl + '"' + external + '>GitHub</a> <a href="' + wiki + '"' + external + '>GitHub Wiki</a></nav></article>';
+    '<nav aria-label="' + escape(project) + ' links"><a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ' +
+    '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +
+    '<a href="' + wiki + '"' + external + ' aria-label="' + escape(project) + ' GitHub Wiki (opens in a new tab)">Wiki</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);
   cardGroups.get(family).push(card);
   sitemap.push(...index.map(({ url }) => url.slice(origin.length)));

@@ -4,6 +4,7 @@ import { access, cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Marked } from 'marked';
+import { repositoryInventory } from './repository-inventory.mjs';
 
 const origin = 'https://ditronix.github.io';
 const [wikiRoot, site = 'site', repositoryRoot] = process.argv.slice(2);
@@ -19,13 +20,13 @@ const encodePath = (s) => s.split('/').map(encodeURIComponent).join('/');
 const pageKey = (s) => s.replace(/[<>:"/\\|?*]/g, '').replaceAll(' ', '-').toLowerCase();
 const external = ' target="_blank" rel="noopener"';
 const cardGroups = new Map();
-const sitemap = ['/', '/sitemap.html'];
+const sitemap = ['/', '/sitemap.html', '/repositories.html'];
 const sitemapGroups = [];
 const imageErrors = [];
 
 await mkdir(site, { recursive: true });
 for (const name of await readdir('.')) {
-  if (['assets', 'index.html', 'sitemap.html', 'robots.txt'].includes(name) ||
+  if (['assets', 'index.html', 'sitemap.html', 'repositories.html', 'robots.txt'].includes(name) ||
       /^ditronix-.*\.(png|gif|webp)$/.test(name) || name === '.nojekyll') {
     await cp(name, path.join(site, name), { recursive: true });
   }
@@ -250,6 +251,11 @@ for (const [file, sections] of [
 await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((url) => '  <url><loc>' + escape(origin + url) + '</loc></url>').join('\n') + '\n</urlset>\n');
+
+const directoryPage = path.join(site, 'repositories.html');
+const directoryTemplate = await readFile(directoryPage, 'utf8');
+const directory = await repositoryInventory(!wikiRoot);
+await writeFile(directoryPage, directoryTemplate.replace('<!-- REPOSITORY INVENTORY -->', () => directory));
 
 const checkedPaths = new Map();
 for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {

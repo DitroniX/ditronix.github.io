@@ -21,7 +21,8 @@ async function showLibraryCounts() {
     const sitemap = new DOMParser().parseFromString(await response.text(), 'text/xml');
     return [...sitemap.querySelectorAll('loc')].map((entry) => new URL(entry.textContent.trim()).pathname);
   }));
-  const paths = [...new Set(lists.flat())].filter((path) => path !== '/' && !path.endsWith('/sitemap.html'));
+  const paths = [...new Set(lists.flat())].filter((path) =>
+    path !== '/' && path !== '/repositories.html' && !path.endsWith('/sitemap.html'));
   const brochures = paths.filter((path) => /\.pdf$/i.test(path)).length;
   const totals = [
     [endpoints.length, 'project', 'projects'],

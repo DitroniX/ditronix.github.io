@@ -14,6 +14,7 @@
     .banner { margin: 0; padding: .4rem 1rem; text-align: center; background: #22145d; font-weight: 600; }
     .brand { display: flex; align-items: center; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
     .brand img { display: block; width: min(14rem, 100%); height: auto; }
+    .shop-artwork { display: block; width: 100%; height: auto; }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
     main p { margin-block: .65rem 1.25rem; }
@@ -22,7 +23,8 @@
     nav a:first-child { background: #110548; color: #fff; }
     nav a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
-    footer { padding: .75rem 1rem; color: #241841; font-size: .9rem; }
+    footer { padding: .75rem clamp(1rem, 4vw, 2.5rem); color: #fff; background: #110548; border-radius: .75rem .75rem 0 0; font-size: .9rem; }
+    footer a { color: inherit; }
     @media (max-width: 90rem) { main, footer { margin-inline: .75rem; } }
   </style>
 </head>
@@ -31,6 +33,7 @@
     <header>
       <p class="banner">Home Automation · Internet of Things · Energy Monitoring</p>
       <div class="brand"><img src="ditronix-logo.png" alt="DitroniX"></div>
+      <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
     </header>
     <main>
       <h1>DitroniX Project Documentation</h1>
@@ -40,7 +43,10 @@
         <a href="https://ditronix.net/">Visit the DitroniX Shop</a>
       </nav>
     </main>
-    <footer>DitroniX · STEM technology for the community</footer>
+    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/">DitroniX</a> | Dave Williams | G8PUO</footer>
   </div>
+  <script>
+    document.getElementById('copyright-year').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>

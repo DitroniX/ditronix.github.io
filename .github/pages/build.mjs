@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Marked } from 'marked';
 import { repositoryInventory } from './repository-inventory.mjs';
+import { addWrenRoutes, rewriteDocumentationLinks, wikiRoutes } from './documentation-links.mjs';
 
 const origin = 'https://ditronix.github.io';
 const siteHeader = await readFile('.github/pages/site-header.html', 'utf8');
@@ -214,10 +215,12 @@ async function renderProject([slug, project, family, description, repo]) {
   const cardImages = logos.length ? logos : homeImage ? [{ src: route + homeImage, alt: '' }] : [];
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
-  return { project, family, description, route, repoUrl, wiki, cardImages, index };
+  return { repo, project, family, description, route, repoUrl, wiki, cardImages, index,
+    pages: new Map([...pages].map(([name, page]) => [name, page.href])) };
 }
 
-for (const result of await Promise.all(projects.map(renderProject))) {
+const publishedProjects = await Promise.all(projects.map(renderProject));
+for (const result of publishedProjects) {
   const { project, family, description, route, repoUrl, wiki, cardImages, index } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
@@ -261,10 +264,20 @@ await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
   .replace('<!-- REPOSITORY INVENTORY -->', () => directory));
 
+const publicWikiRoutes = wikiRoutes(publishedProjects);
+if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const checkedPaths = new Map();
+let rewritten = 0;
 for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {
   const url = new URL(file.split(path.sep).join('/'), origin);
-  const html = await readFile(path.join(site, file), 'utf8');
+  const filename = path.join(site, file);
+  let html = await readFile(filename, 'utf8');
+  if (url.pathname.startsWith('/projects/')) {
+    const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
+    if (updated.count) await writeFile(filename, updated.html);
+    html = updated.html;
+    rewritten += updated.count;
+  }
   for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {
     const linked = URL.parse(reference.replaceAll('&amp;', '&'), url);
     if (linked?.origin !== origin || linked.pathname.startsWith('/WREN-Recliner-')) continue;
@@ -277,3 +290,4 @@ await Promise.all([...checkedPaths].map(async ([filename, file]) => {
   catch { throw new Error(file + ' links to a missing output file: ' + filename); }
 }));
 console.log('Verified ' + checkedPaths.size + ' local page and image paths.');
+console.log('Routed ' + rewritten + ' legacy guide links to public documentation.');

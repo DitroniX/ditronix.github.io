@@ -1,0 +1,74 @@
+const origin = 'https://ditronix.github.io';
+const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
+const wrenRoot = '/' + wrenRepo + '/';
+const rename = new Map([
+  ['espkite-esp32-c6-sx1262-lora-rs485-60v-relay', 'espkite-esp32-c6-sx1262-lora-rs485-60v-relays'],
+]);
+
+function key(value) {
+  try {
+    return decodeURIComponent(value).replace(/[<>:"/\\|?*]/g, '').replaceAll(' ', '-').toLowerCase();
+  } catch {
+    return value.toLowerCase();
+  }
+}
+
+export async function addWrenRoutes(routes) {
+  try {
+    const response = await fetch(origin + wrenRoot + 'sitemap.xml', { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const pages = new Map();
+    for (const [, href] of (await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const url = URL.parse(href.replaceAll('&amp;', '&'));
+      if (url?.origin !== origin || !url.pathname.startsWith(wrenRoot)) continue;
+      const filename = url.pathname.slice(wrenRoot.length);
+      if (/^[^/]+\.html$/i.test(filename) && filename !== 'sitemap.html') {
+        pages.set(key(filename.slice(0, -5)), url.pathname);
+      }
+    }
+    if (pages.has('documentation')) {
+      pages.set('home', pages.get('documentation'));
+      routes.set(wrenRepo.toLowerCase(), pages);
+    }
+  } catch (error) {
+    console.warn('WREN links will keep their Wiki fallback: ' + error.message);
+  }
+}
+
+export function wikiRoutes(projects) {
+  return new Map(projects.map(({ repo, route, pages }) => [
+    repo.toLowerCase(),
+    new Map([...pages].map(([name, href]) => [key(name), name === 'Home' ? route : route + href])),
+  ]));
+}
+
+export function rewriteDocumentationLinks(html, routes) {
+  let count = 0;
+  const result = html.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, (link, label) => {
+    if (/^(?:Wiki source|GitHub Wiki|Edit on GitHub)$/i.test(label.trim())) return link;
+    const href = link.match(/^<a\b[^>]*?\bhref=(?:"([^"]+)"|'([^']+)')/i);
+    if (!href) return link;
+    const address = URL.parse((href[1] ?? href[2]).replaceAll('&amp;', '&'), origin);
+    if (!address) return link;
+    let target;
+    if (/^(?:www\.)?ditronix\.net$/i.test(address.hostname)) {
+      if (/^\/pages\/github\/?$/i.test(address.pathname)) target = '/repositories.html';
+      if (/^\/pages\/github-documentation\/?$/i.test(address.pathname)) target = '/';
+    } else if (address.hostname === 'github.com') {
+      const wiki = address.pathname.match(/^\/DitroniX\/([^/]+)\/wiki(?:\/([^/]+))?\/?$/i);
+      if (wiki && !wiki[2]?.startsWith('_')) {
+        const repo = wiki[1].toLowerCase();
+        const name = key(wiki[2] ?? 'Home');
+        target = routes.get(rename.get(repo) ?? repo)?.get(name);
+        if (repo === 'ditronix' && name === 'home') target = '/';
+      }
+    }
+    if (!target) return link;
+    const destination = (target + address.search + address.hash).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    count++;
+    return link.replace(/^(<a\b[^>]*?)>/i, (_, tag) => tag
+      .replace(/\bhref=(?:"[^"]*"|'[^']*')/i, () => 'href="' + destination + '"')
+      .replace(/\s+(?:target|rel)=(?:"[^"]*"|'[^']*')/gi, '') + '>');
+  });
+  return { html: result, count };
+}

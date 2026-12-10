@@ -4,9 +4,36 @@ const clear = form.querySelector('button');
 const status = form.querySelector('[data-search-status]');
 const results = form.querySelector('ul');
 const endpoints = [...document.querySelectorAll('[data-search-index]')].map((card) => card.dataset.searchIndex);
+const libraryCounts = form.querySelector('[data-library-counts]');
 const resultLimit = 8;
 let catalogRequest;
 let revision = 0;
+
+async function showLibraryCounts() {
+  const projectSitemaps = new Set(['/sitemap.xml']);
+  for (const endpoint of endpoints) {
+    const index = new URL(endpoint, location.href);
+    if (!index.pathname.startsWith('/projects/')) projectSitemaps.add(new URL('sitemap.xml', index).pathname);
+  }
+  const lists = await Promise.all([...projectSitemaps].map(async (path) => {
+    const response = await fetch(path, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Documentation sitemap unavailable');
+    const sitemap = new DOMParser().parseFromString(await response.text(), 'text/xml');
+    return [...sitemap.querySelectorAll('loc')].map((entry) => new URL(entry.textContent.trim()).pathname);
+  }));
+  const paths = [...new Set(lists.flat())].filter((path) => path !== '/' && !path.endsWith('/sitemap.html'));
+  const brochures = paths.filter((path) => /\.pdf$/i.test(path)).length;
+  const totals = [
+    [endpoints.length, 'project', 'projects'],
+    [paths.length - brochures, 'documentation page', 'documentation pages'],
+    ...(brochures ? [[brochures, 'printable PDF', 'printable PDFs']] : []),
+  ];
+  libraryCounts.replaceChildren(...totals.flatMap(([count, singular, plural], index) => {
+    const number = document.createElement('strong');
+    number.textContent = new Intl.NumberFormat('en-GB').format(count);
+    return [index ? ' · ' : '', number, ' ' + (count === 1 ? singular : plural)];
+  }));
+}
 
 function normalize(value) {
   return value.normalize('NFKD').toLowerCase()
@@ -78,7 +105,7 @@ async function updateSearch() {
   results.replaceChildren(...shown.map((page) => makeResult(page, words)));
   results.hidden = !shown.length;
   if (incomplete && !pages.length) {
-    status.textContent = 'Search is temporarily unavailable. You can still browse the project below.';
+    status.textContent = 'Search is temporarily unavailable. You can still browse the projects below.';
     return;
   }
   const count = matches.length;
@@ -106,3 +133,4 @@ form.addEventListener('submit', (event) => {
   results.querySelector('a')?.focus();
 });
 addEventListener('pageshow', updateSearch);
+showLibraryCounts().catch(() => { /* Keep the descriptive summary if a sitemap is unavailable. */ });

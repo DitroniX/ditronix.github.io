@@ -8,6 +8,17 @@
   height: auto;
   border-radius: .65rem;
 }
+.documentation-search__library {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem 1rem;
+  margin-block-start: .5rem;
+  font-size: .875rem;
+}
+.documentation-search__library p { margin: 0; }
+.documentation-search__library a { color: inherit; text-underline-offset: .18em; }
 .documentation-search__bar {
   display: flex;
   min-width: 0;

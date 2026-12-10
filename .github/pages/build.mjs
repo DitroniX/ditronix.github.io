@@ -233,13 +233,19 @@ for (const result of await Promise.all(projects.map(renderProject))) {
 
 if (imageErrors.length) throw new Error('Broken Wiki images:\n' + imageErrors.sort().join('\n'));
 for (const [file, sections] of [
-  ['index.html', [...cardGroups].map(([family, cards]) => '<section class="project-family"><h2>' + escape(family) +
-    '</h2><div class="project-grid">' + cards.join('\n') + '</div></section>')],
+  ['index.html', [...cardGroups].flatMap(([family, cards]) => {
+    const section = '<section class="project-family"><h2>' + escape(family) +
+      '</h2><div class="project-grid">' + cards.join('\n') + '</div></section>';
+    return family === 'Energy Monitors' ? [section, '<!-- MOTOR CONTROLLERS -->'] : [section];
+  })],
   ['sitemap.html', sitemapGroups],
 ]) {
   const target = path.join(site, file);
   const template = await readFile(target, 'utf8');
-  await writeFile(target, template.replace('<!-- PROJECTS -->', sections.join('\n')));
+  const motorControllers = /<!-- MOTOR CONTROLLERS START -->([\s\S]*?)<!-- MOTOR CONTROLLERS END -->/;
+  const motorSection = template.match(motorControllers)?.[1] ?? '';
+  await writeFile(target, template.replace(motorControllers, '').replace('<!-- PROJECTS -->',
+    () => sections.join('\n').replace('<!-- MOTOR CONTROLLERS -->', () => motorSection)));
 }
 await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

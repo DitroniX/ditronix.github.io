@@ -27,6 +27,7 @@
     .artwork-heading { position: relative; }
     .artwork-heading h1 { position: absolute; inset-inline-start: 0; inset-block-end: 0; max-width: 100%; box-sizing: border-box; padding: .5rem clamp(1rem, 4vw, 2.5rem); border-start-end-radius: .75rem; background: #241841ed; color: #fff; font-size: clamp(1rem, 3.1vw, 2.25rem); }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
+    main { padding-block-start: clamp(.875rem, 2vw, 1.5rem); }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
     main p { margin-block: .65rem 1.25rem; }
     .project-family { margin-block-start: 1rem; }
@@ -50,7 +51,7 @@
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
   </style>
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
-  <link rel="stylesheet" href="/assets/documentation-search.css?v=workbench">
+  <link rel="stylesheet" href="/assets/documentation-search.css?v=library">
   <link rel="prefetch" href="/assets/ditronix-social.svg">
   <script src="/assets/ditronix-theme.js"></script>
 </head>
@@ -88,11 +89,15 @@
             </div>
             <img class="documentation-search__artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt="">
           </div>
+          <div class="documentation-search__library">
+            <p data-library-counts>Search project guides, product overviews and brochures.</p>
+            <a href="https://ditronix.net/pages/github" target="_blank" rel="noopener">Search repositories, files and code folders</a>
+          </div>
           <p data-search-status role="status"></p>
           <ul id="documentation-results" class="documentation-search__results" hidden></ul>
         </form>
       </section>
-      <p>Find product overviews, printable brochures, setup guides and wiring information for DitroniX boards.</p>
+      <!-- MOTOR CONTROLLERS START -->
       <section class="project-family" aria-labelledby="motor-controllers">
         <h2 id="motor-controllers">Motor Controllers</h2>
         <div class="project-grid">
@@ -114,11 +119,12 @@
           </article>
         </div>
       </section>
+      <!-- MOTOR CONTROLLERS END -->
       <!-- PROJECTS -->
     </main>
     <ditronix-footer></ditronix-footer>
   </div>
   <script src="/assets/ditronix-footer.js" defer></script>
-  <script src="/assets/documentation-search.js" type="module"></script>
+  <script src="/assets/documentation-search.js?v=library" type="module"></script>
 </body>
 </html>

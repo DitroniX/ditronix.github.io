@@ -23,6 +23,8 @@
       .brand img { max-width: 14rem; }
     }
     .shop-artwork { display: block; width: 100%; height: auto; }
+    .artwork-heading { position: relative; }
+    .artwork-heading h1 { position: absolute; inset-inline-start: 0; inset-block-end: 0; max-width: 100%; box-sizing: border-box; padding: .5rem clamp(1rem, 4vw, 2.5rem); border-start-end-radius: .75rem; background: #241841ed; color: #fff; font-size: clamp(1rem, 3.1vw, 2.25rem); }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
     main p { margin-block: .65rem 1.25rem; }
@@ -38,6 +40,7 @@
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
   </style>
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
+  <link rel="stylesheet" href="/assets/documentation-search.css">
   <script src="/assets/ditronix-theme.js"></script>
 </head>
 <body>
@@ -49,15 +52,29 @@
         <ditronix-theme></ditronix-theme>
         <p class="brand-tagline">Home Automation · Internet of Things · Energy Monitoring</p>
       </div>
-      <picture>
-        <source media="(prefers-reduced-motion: no-preference)" srcset="ditronix-heartbeat-banner.gif">
-        <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
-      </picture>
+      <div class="artwork-heading">
+        <picture>
+          <source media="(prefers-reduced-motion: no-preference)" srcset="ditronix-heartbeat-banner.gif">
+          <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
+        </picture>
+        <h1>DitroniX Project Documentation</h1>
+      </div>
     </header>
     <main>
-      <h1>DitroniX Project Documentation</h1>
+      <section class="documentation-search" aria-labelledby="search-label">
+        <form role="search" aria-labelledby="search-label">
+          <label for="documentation-query" id="search-label">Search documentation</label>
+          <div class="documentation-search__bar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="documentation-query" type="search" placeholder="Try RS-485, wiring or Home Assistant" autocomplete="off" aria-controls="documentation-results">
+            <button type="button" hidden>Clear</button>
+          </div>
+          <p data-search-status role="status"></p>
+          <ul id="documentation-results" class="documentation-search__results" hidden></ul>
+        </form>
+      </section>
       <p>Find product overviews, printable brochures, setup guides and wiring information for DitroniX boards.</p>
-      <article class="project-card">
+      <article class="project-card" data-search-index="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/search-index.json">
         <img src="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/brochure/wren-logo.png" alt="WREN Linear Motor Controller">
         <div>
           <h2>WREN C5</h2>
@@ -72,5 +89,6 @@
     <ditronix-footer></ditronix-footer>
   </div>
   <script src="/assets/ditronix-footer.js" defer></script>
+  <script src="/assets/documentation-search.js" type="module"></script>
 </body>
 </html>

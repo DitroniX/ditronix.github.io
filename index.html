@@ -11,12 +11,17 @@
     body { margin: 0; }
     .site { max-width: 90rem; margin-inline: auto; --ditronix-footer-width: 100%; }
     header { background: var(--ditronix-bar-background); color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
-    .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
-    .brand > a:first-child { flex: 0 1 14rem; min-inline-size: 0; }
+    .brand { display: grid; grid-template-columns: minmax(0,14rem) auto minmax(0,1fr); grid-template-areas: "logo shop theme" "logo shop tagline"; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
+    .brand > a:first-child { grid-area: logo; align-self: start; min-inline-size: 0; }
     .brand img { display: block; width: 100%; height: auto; }
-    .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; line-height: 1; }
-    .brand-shop { align-self: center; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
+    .brand-tagline { grid-area: tagline; align-self: end; justify-self: end; margin: 0; text-align: end; font-weight: 600; line-height: 1.2; }
+    .brand ditronix-theme { grid-area: theme; align-self: start; justify-self: end; }
+    .brand-shop { grid-area: shop; align-self: center; justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
     .brand-shop:hover { text-decoration: underline; }
+    @media (max-width: 42rem) {
+      .brand { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "logo theme" "shop shop" "tagline tagline"; }
+      .brand img { max-width: 14rem; }
+    }
     .shop-artwork { display: block; width: 100%; height: auto; }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }

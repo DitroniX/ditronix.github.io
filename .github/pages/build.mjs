@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Marked } from 'marked';
@@ -62,6 +62,7 @@ async function renderProject([slug, project, family, description, repo]) {
     }).sort(([a], [b]) => a.localeCompare(b, 'en-GB')));
   if (!pages.has('Home')) throw new Error(project + ' Wiki has no Home.md');
   const lookup = new Map([...pages].map(([name, page]) => [pageKey(name), page]));
+  if (lookup.size !== pages.size) throw new Error(project + ' has colliding Wiki page names');
   const imageJobs = new Map();
   const logo = { 'ipem-s3-ai': 'IPEM S3-AI Logo.png', 'ipem-six': 'IPEM SIX Logo.png' }[slug];
   const logoImage = logo ? image(repoUrl + '/blob/main/' + encodePath('Datasheets and Information/' + logo)) : null;
@@ -217,3 +218,20 @@ for (const [file, sections] of [
 await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((url) => '  <url><loc>' + escape(origin + url) + '</loc></url>').join('\n') + '\n</urlset>\n');
+
+const checkedPaths = new Map();
+for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {
+  const url = new URL(file.split(path.sep).join('/'), origin);
+  const html = await readFile(path.join(site, file), 'utf8');
+  for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {
+    const linked = URL.parse(reference.replaceAll('&amp;', '&'), url);
+    if (linked?.origin !== origin || linked.pathname.startsWith('/WREN-Recliner-')) continue;
+    const filename = decode(linked.pathname) + (linked.pathname.endsWith('/') ? 'index.html' : '');
+    if (!checkedPaths.has(filename)) checkedPaths.set(filename, file);
+  }
+}
+await Promise.all([...checkedPaths].map(async ([filename, file]) => {
+  try { await access(path.join(site, filename)); }
+  catch { throw new Error(file + ' links to a missing output file: ' + filename); }
+}));
+console.log('Verified ' + checkedPaths.size + ' local page and image paths.');

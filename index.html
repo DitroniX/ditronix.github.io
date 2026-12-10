@@ -13,7 +13,9 @@
     header { background: #110548; color: #fff; }
     .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
     .brand img { display: block; width: min(14rem, 100%); height: auto; }
-    .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; }
+    .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; line-height: 1; }
+    .brand-shop { align-self: center; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
+    .brand-shop:hover { text-decoration: underline; }
     .shop-artwork { display: block; width: 100%; height: auto; }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
@@ -33,6 +35,7 @@
     <header>
       <div class="brand">
         <img src="ditronix-logo.png" alt="DitroniX">
+        <a class="brand-shop" href="https://ditronix.net/">Visit the DitroniX Shop</a>
         <p class="brand-tagline">Home Automation · Internet of Things · Energy Monitoring</p>
       </div>
       <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
@@ -42,7 +45,6 @@
       <p>Find setup guides, wiring information and the printable WREN C5 brochure, or browse the shop for boards, kits and accessories.</p>
       <nav aria-label="Explore DitroniX">
         <a href="https://ditronix.github.io/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">WREN C5 Documentation</a>
-        <a href="https://ditronix.net/">Visit the DitroniX Shop</a>
       </nav>
     </main>
     <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/">DitroniX</a> | Dave Williams | G8PUO</footer>

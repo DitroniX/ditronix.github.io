@@ -281,10 +281,17 @@ function initialize() {
 
   usePublishedGuides().catch(() => { /* Original Wiki URLs remain available. */ });
   input.addEventListener('input', update);
-  clear.addEventListener('click', () => {
+  function clearSearch() {
     input.value = '';
     update();
     input.focus();
+  }
+  clear.addEventListener('click', clearSearch);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && input.value) {
+      event.preventDefault();
+      clearSearch();
+    }
   });
   update();
   search.hidden = false;

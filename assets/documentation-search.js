@@ -88,7 +88,7 @@ async function updateSearch() {
   const request = ++revision;
   const phrase = normalize(input.value);
   const words = phrase.split(' ').filter(Boolean);
-  clear.hidden = !input.value;
+  clear.disabled = !input.value;
   results.replaceChildren();
   results.hidden = true;
   status.textContent = words.length ? 'Searching documentation…' : '';

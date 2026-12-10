@@ -1,24 +1,21 @@
 (() => {
   const key = 'ditronix-documentation-theme';
-  const modes = ['system', 'light', 'dark'];
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  const modes = ['light', 'dark'];
   let saved;
   try { saved = localStorage.getItem(key); } catch {}
-  let mode = modes.includes(saved) ? saved : 'system';
+  let mode = modes.includes(saved) ? saved : 'dark';
 
   function applyTheme() {
-    document.documentElement.dataset.theme =
-      mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
+    document.documentElement.dataset.theme = mode;
     for (const control of document.querySelectorAll('.ditronix-theme-select')) {
       control.value = mode;
     }
   }
 
   applyTheme();
-  systemTheme.addEventListener('change', applyTheme);
   addEventListener('storage', (event) => {
     if (event.key !== key) return;
-    mode = modes.includes(event.newValue) ? event.newValue : 'system';
+    mode = modes.includes(event.newValue) ? event.newValue : 'dark';
     applyTheme();
   });
 
@@ -27,7 +24,6 @@
       if (this.firstElementChild) return;
       this.innerHTML = `<label>Theme
         <select class="ditronix-theme-select">
-          <option value="system">System</option>
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>

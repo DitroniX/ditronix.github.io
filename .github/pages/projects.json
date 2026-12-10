@@ -1,0 +1,9 @@
+[
+  ["ipem-s3-ai", "IPEM S3-AI", "Energy Monitors", "Three-phase Ethernet mains energy monitor.", "IPEM-S3-AI-ESP32-S3-IoT-Ethernet-Mains-Power-Energy-Monitor"],
+  ["ipem-six", "IPEM SIX", "Energy Monitors", "Six-channel mains energy monitoring.", "IPEM-SIX-ESP32C5-ATM90E32-IoT-Mains-Power-Energy-Monitor"],
+  ["ipem-plus", "IPEM Plus", "Energy Monitors", "Mains energy monitoring with Wi-Fi and LoRa.", "IPEM-Plus-ESP32-C5-LoRa-LoRaWAN-IoT-Mains-Power-Energy-Monitor"],
+  ["epem", "EPEM", "Energy Monitors", "Ethernet mains power and energy monitoring.", "EPEM-Ethernet-Power-Energy-Monitor"],
+  ["espranger", "ESPRanger", "LoRa and Remote I/O", "LoRa, GNSS, motion sensing and RS-485.", "ESPRanger-LoRa-GNSS-GPS-IMU-RS485-60V"],
+  ["espkite", "ESPKite", "LoRa and Remote I/O", "LoRa and RS-485 control with relay outputs.", "ESPKite-ESP32-C6-SX1262-LoRa-RS485-60V-Relays"],
+  ["display-panels", "GR34 and GR35 Display Panels", "Display Panels", "DIN enclosure interfaces with switches, LEDs and microSD.", "Display-User-Panel-Switches-LEDs-MicroSD"]
+]

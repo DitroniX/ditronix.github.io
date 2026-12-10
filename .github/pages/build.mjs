@@ -1,0 +1,219 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { Marked } from 'marked';
+
+const origin = 'https://ditronix.github.io';
+const [wikiRoot, site = 'site', repositoryRoot] = process.argv.slice(2);
+const sources = wikiRoot ?? await mkdtemp(path.join(tmpdir(), 'ditronix-wikis-'));
+const projects = JSON.parse((await readFile('.github/pages/projects.json', 'utf8')).replace(/^\uFEFF/, ''));
+const escape = (s) => s.replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[c]);
+const decode = (s) => {
+  try { return decodeURIComponent(s); } catch { return s; }
+};
+const encodePath = (s) => s.split('/').map(encodeURIComponent).join('/');
+const pageKey = (s) => s.replace(/[<>:"/\\|?*]/g, '').replaceAll(' ', '-').toLowerCase();
+const external = ' target="_blank" rel="noopener"';
+const cardGroups = new Map();
+const sitemap = ['/', '/sitemap.html'];
+const sitemapGroups = [];
+const imageErrors = [];
+
+await mkdir(site, { recursive: true });
+for (const name of await readdir('.')) {
+  if (['assets', 'index.html', 'sitemap.html', 'robots.txt'].includes(name) ||
+      /^ditronix-.*\.(png|gif|webp)$/.test(name) || name === '.nojekyll') {
+    await cp(name, path.join(site, name), { recursive: true });
+  }
+}
+
+function shell(title, url, project, wiki, navigation, body) {
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+    '<title>' + escape(title) + ' | DitroniX</title><link rel="canonical" href="' + origin + url + '">' +
+    '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css">' +
+    '<script src="/assets/ditronix-theme.js"></script></head><body>' +
+    '<header class="site-header"><nav aria-label="Project navigation">' +
+    '<a class="site-logo" href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>' +
+    '<a href="./">' + escape(project) + '</a><a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
+    '<ditronix-theme></ditronix-theme></nav></header>' +
+    '<main class="wiki-layout">' + navigation + '<article>' + body + '</article></main>' +
+    '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js" defer></script></body></html>';
+}
+
+async function renderProject([slug, project, family, description, repo]) {
+  const route = '/projects/' + slug + '/';
+  const destination = path.join(site, 'projects', slug);
+  const repoUrl = 'https://github.com/DitroniX/' + repo;
+  const wiki = repoUrl + '/wiki';
+  const source = path.join(sources, repo + '.wiki');
+  if (!wikiRoot) execFileSync('git', ['clone', '--depth', '1', wiki.replace('/wiki', '.wiki') + '.git', source], { stdio: 'inherit' });
+  await mkdir(path.join(destination, 'images'), { recursive: true });
+  const entries = await readdir(source, { withFileTypes: true });
+  const pages = new Map(entries.filter((entry) => entry.isFile() && /^[^_].*\.md$/i.test(entry.name))
+    .map((entry) => {
+      const name = entry.name.slice(0, -3);
+      return [name, { href: name === 'Home' ? './' : encodeURIComponent(name.replace(/[<>:"/\\|?*]/g, '')) + '.html', file: entry.name }];
+    }).sort(([a], [b]) => a.localeCompare(b, 'en-GB')));
+  if (!pages.has('Home')) throw new Error(project + ' Wiki has no Home.md');
+  const lookup = new Map([...pages].map(([name, page]) => [pageKey(name), page]));
+  const imageJobs = new Map();
+  const logo = { 'ipem-s3-ai': 'IPEM S3-AI Logo.png', 'ipem-six': 'IPEM SIX Logo.png' }[slug];
+  const logoImage = logo ? image(repoUrl + '/blob/main/' + encodePath('Datasheets and Information/' + logo)) : null;
+  let homeImage;
+
+  function link(href) {
+    if (href === wiki || href === wiki + '/') return './';
+    const relative = href.startsWith(wiki + '/') ? href.slice(wiki.length + 1) : href;
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(relative)) return href;
+    const [name, ...anchor] = relative.split('#');
+    const match = lookup.get(pageKey(decode(name).replace(/^\.\//, '').replace(/\.md$/i, '')));
+    return match ? match.href + (anchor.length ? '#' + anchor.join('#') : '') : href;
+  }
+
+  function image(href) {
+    const url = URL.parse(href);
+    let local;
+    let remote = href;
+    if (!url) local = decode(href.replace(/^[./]+/, ''));
+    if (url?.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/wiki/DitroniX/' + repo + '/')) {
+      local = decode(url.pathname.slice(('/wiki/DitroniX/' + repo + '/').length));
+    }
+    let blob = url?.hostname === 'github.com' ? url.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([^/]+)\/(.+)$/) : null;
+    if (blob?.[2] === repo && /IPEM-Plus-Terminal-Connections\.png$/i.test(blob[4])) {
+      blob[4] = blob[4].replace('IPEM-Plus-Terminal-Connections.png', 'IPEM%20Plus%20-%20Terminal%20Connections.png');
+    }
+    if (blob?.[2].startsWith('IPEM-SIX-') && /ATM90E36A%20Block%20Diagram\.png$/i.test(blob[4])) {
+      blob[2] = 'IPEM-S3-AI-ESP32-S3-IoT-Ethernet-Mains-Power-Energy-Monitor';
+    }
+    if (blob) remote = 'https://raw.githubusercontent.com/' + blob.slice(1).join('/');
+    const key = local ?? remote;
+    if (imageJobs.has(key)) return imageJobs.get(key).href;
+    const filename = createHash('sha256').update(key).digest('hex').slice(0, 16);
+    const extension = (local ?? URL.parse(remote)?.pathname ?? '').match(/\.(png|jpe?g|gif|svg|webp|avif|ico)$/i)?.[0] ?? '';
+    const output = 'images/' + filename + extension;
+    const job = { href: output, key, local, remote, blob };
+    imageJobs.set(key, job);
+    return output;
+  }
+
+  function rewrite(html) {
+    return html
+      .replace(/<(script|iframe|object|style|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<(?:script|iframe|object|embed|form|input|base|meta|link)\b[^>]*>/gi, '')
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/<(img|a)\b[^>]*>/gi, (tag, element) => {
+        const attribute = element.toLowerCase() === 'img' ? 'src' : 'href';
+        return tag.replace(new RegExp('\\b' + attribute + '\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27|([^\\s>]+))', 'i'),
+          (_, a, b, c) => {
+            const href = (a ?? b ?? c).replaceAll('&amp;', '&');
+            const safe = !/^(?:javascript|vbscript|data):/i.test(href.trim());
+            const resolved = safe ? (attribute === 'src' ? image(href) : link(href)) : '#';
+            return attribute + '="' + escape(resolved) + '"' +
+              (attribute === 'href' && /^https?:\/\//.test(resolved) && !/\btarget\s*=/i.test(tag) ? external : '');
+          });
+      });
+  }
+
+  const markdown = new Marked({ gfm: true });
+  const index = [];
+  const sidebar = entries.find((entry) => /^_sidebar\.md$/i.test(entry.name));
+  const footer = entries.find((entry) => /^_footer\.md$/i.test(entry.name));
+  const render = async (file) => {
+    const contents = await readFile(path.join(source, file), 'utf8');
+    const wikiLinks = contents.replace(/\[\[([^\]\n]+)\]\]/g, (_, value) => {
+      const [label, target = label] = value.split('|');
+      return '[' + label + '](' + encodeURI(target.replaceAll(' ', '-')) + ')';
+    });
+    return { contents, body: rewrite(await markdown.parse(wikiLinks)) };
+  };
+  const customTree = sidebar ? (await render(sidebar.name)).body : '';
+  const projectFooter = footer ? (await render(footer.name)).body : '';
+
+  for (const [name, page] of [['Home', pages.get('Home')], ...[...pages].filter(([name]) => name !== 'Home')]) {
+    const { contents, body } = await render(page.file);
+    if (name === 'Home') homeImage = [...imageJobs.values()].find(({ blob }) =>
+      blob?.[2] === repo || (slug === 'espkite' && blob?.[2] === repo.slice(0, -1)))?.href;
+    const title = contents.match(/^# (.+)$/m)?.[1].trim() ?? (name === 'Home' ? project : name.replaceAll('-', ' '));
+    const url = route + (name === 'Home' ? '' : page.href);
+    const navigation = '<aside aria-label="Wiki page tree"><details open><summary>Wiki pages</summary>' + customTree +
+      '<ul>' + [['Home', pages.get('Home')], ...[...pages].filter(([entry]) => entry !== 'Home')].map(([entry, target]) =>
+        '<li><a href="' + target.href + '"' + (entry === name ? ' aria-current="page"' : '') + '>' +
+        escape(entry === 'Home' ? 'Wiki Home' : entry.replaceAll('-', ' ')) + '</a></li>').join('') +
+      '</ul></details></aside>';
+    const headings = body.replace(/<h([1-6])>(.*?)<\/h\1>/gs, (_, level, value) => {
+      const id = value.replace(/<[^>]*>/g, '').toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-');
+      return '<h' + level + ' id="' + escape(id) + '">' + value + '</h' + level + '>';
+    });
+    const article = (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
+      projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
+      '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p>';
+    await writeFile(path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
+      shell(title, url, project, wiki, navigation, article));
+    index.push({ title: name === 'Home' ? project + ' documentation' : title, url: origin + url,
+      text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() });
+  }
+
+  await Promise.all([...imageJobs.values()].map(async ({ href, key, local, remote, blob }) => {
+    const output = path.join(destination, href);
+    try {
+      if (local && local.split(/[\\/]/).some((part) => part === '..')) throw new Error('Invalid Wiki image path');
+      if (local) await cp(path.join(source, local), output);
+      else {
+        if (repositoryRoot && blob?.[1].toLowerCase() === 'ditronix') {
+          try { await cp(path.join(repositoryRoot, blob[2], decode(blob[4])), output); return; } catch { /* Fetch from GitHub. */ }
+        }
+        const url = new URL(remote);
+        if (url.protocol !== 'https:' ||
+          !['raw.githubusercontent.com', 'github.com', 'user-images.githubusercontent.com', 'camo.githubusercontent.com',
+            'private-user-images.githubusercontent.com', 'hackster.imgix.net', 'www.electricaltechnology.org',
+            'cdn.shopify.com', 'ditronix.net'].includes(url.hostname)) throw new Error('Unrecognised image host');
+        const response = await fetch(url, { signal: AbortSignal.timeout(25000) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const bytes = Buffer.from(await response.arrayBuffer());
+        const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        if (!response.headers.get('content-type')?.startsWith('image/') && !(href.endsWith('.png') && png)) {
+          throw new Error('Response is not an image');
+        }
+        await writeFile(output, bytes);
+      }
+    } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
+  }));
+  const cardImage = logoImage || homeImage;
+  await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
+  console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
+  return { project, family, description, route, repoUrl, wiki, cardImage: cardImage && route + cardImage, index };
+}
+
+for (const result of await Promise.all(projects.map(renderProject))) {
+  const { project, family, description, route, repoUrl, wiki, cardImage, index } = result;
+  const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
+    (cardImage ? '<img src="' + cardImage + '" alt="">' : '') +
+    '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
+    '<nav aria-label="' + escape(project) + ' links"><a href="' + route + '">Documentation</a> ' +
+    '<a href="' + repoUrl + '"' + external + '>GitHub</a> <a href="' + wiki + '"' + external + '>GitHub Wiki</a></nav></article>';
+  if (!cardGroups.has(family)) cardGroups.set(family, []);
+  cardGroups.get(family).push(card);
+  sitemap.push(...index.map(({ url }) => url.slice(origin.length)));
+  sitemapGroups.push('<section><h2><a href="' + route + '">' + escape(project) + '</a></h2><ul>' +
+    index.map(({ title, url }) => '<li><a href="' + url + '">' + escape(title) + '</a></li>').join('') + '</ul></section>');
+}
+
+if (imageErrors.length) throw new Error('Broken Wiki images:\n' + imageErrors.sort().join('\n'));
+for (const [file, sections] of [
+  ['index.html', [...cardGroups].map(([family, cards]) => '<section class="project-family"><h2>' + escape(family) +
+    '</h2><div class="project-grid">' + cards.join('\n') + '</div></section>')],
+  ['sitemap.html', sitemapGroups],
+]) {
+  const target = path.join(site, file);
+  const template = await readFile(target, 'utf8');
+  await writeFile(target, template.replace('<!-- PROJECTS -->', sections.join('\n')));
+}
+await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  sitemap.map((url) => '  <url><loc>' + escape(origin + url) + '</loc></url>').join('\n') + '\n</urlset>\n');

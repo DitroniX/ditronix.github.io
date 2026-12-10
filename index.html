@@ -12,7 +12,8 @@
     .site { max-width: 90rem; margin-inline: auto; }
     header { background: #110548; color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
     .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
-    .brand img { display: block; width: min(14rem, 100%); height: auto; }
+    .brand > a:first-child { flex: 0 1 14rem; min-inline-size: 0; }
+    .brand img { display: block; width: 100%; height: auto; }
     .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; line-height: 1; }
     .brand-shop { align-self: center; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
     .brand-shop:hover { text-decoration: underline; }

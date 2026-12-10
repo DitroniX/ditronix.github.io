@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { scanDirectory } from './scan-repository-directory.mjs';
 
-const shopDirectory = 'https://ditronix.net/pages/github';
 const publishedMirror = 'https://ditronix.github.io/repositories.html';
 const cardsPattern = /<section class="ditronix-doc-project">[\s\S]*?<\/section>/g;
 const indexPattern = /<script type="application\/json" class="ditronix-doc-code-index">\s*([\s\S]*?)\s*<\/script>/;
@@ -32,17 +32,22 @@ export function extractDirectory(html) {
 export async function repositoryInventory(live) {
   const seed = extractDirectory(await readFile('.github/pages/repository-directory.html', 'utf8'));
   if (!live) return seed.html;
-  for (const source of [shopDirectory, publishedMirror]) {
-    try {
-      const response = await fetch(source, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok || response.redirected) throw new Error('HTTP ' + response.status + (response.redirected ? ' after redirect' : ''));
-      const inventory = extractDirectory(await response.text());
-      console.log('Mirrored ' + inventory.count + ' repository cards from ' + source);
-      return inventory.html;
-    } catch (error) {
-      console.warn('Repository inventory unavailable at ' + source + ': ' + error.message);
-    }
+  let previous = seed;
+  try {
+    const response = await fetch(publishedMirror, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok || response.redirected) throw new Error('HTTP ' + response.status);
+    previous = extractDirectory(await response.text());
+  } catch (error) {
+    console.warn('Could not load the previous directory: ' + error.message);
   }
-  console.warn('Using the reviewed repository inventory snapshot.');
-  return seed.html;
+  try {
+    const inventory = await scanDirectory(previous.html);
+    const verified = extractDirectory(inventory.html);
+    console.log('Scanned GitHub directly: ' + verified.count + ' repositories, ' + inventory.wikiPages
+      + ' Wiki pages and ' + inventory.codeFolders + ' code folders.');
+    return verified.html;
+  } catch (error) {
+    console.warn('GitHub inventory refresh failed. Keeping the last verified inventory: ' + error.message);
+    return previous.html;
+  }
 }

@@ -10,7 +10,7 @@
     :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
     body { margin: 0; }
     .site { max-width: 90rem; margin-inline: auto; }
-    header { background: #110548; color: #fff; }
+    header { background: #110548; color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
     .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
     .brand img { display: block; width: min(14rem, 100%); height: auto; }
     .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; line-height: 1; }
@@ -50,7 +50,7 @@
         <a href="https://ditronix.github.io/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">WREN C5 Documentation</a>
       </nav>
     </main>
-    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/">DitroniX</a> | Dave Williams | G8PUO</footer>
+    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="DitroniX (opens in a new tab)">DitroniX</a> | Dave Williams | G8PUO</footer>
   </div>
   <script>
     document.getElementById('copyright-year').textContent = new Date().getFullYear();

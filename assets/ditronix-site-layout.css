@@ -18,5 +18,8 @@ body { margin: 0; }
 .artwork-heading { position: relative; }
 .artwork-heading h1 { position: absolute; inset-inline-start: 0; inset-block-end: 0; max-width: 100%; box-sizing: border-box; padding: .5rem clamp(1rem, 4vw, 2.5rem); border-start-end-radius: .75rem; background: #241841ed; color: #fff; font-size: clamp(1rem, 3.1vw, 2.25rem); }
 .site > main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
-.site > main { padding-block-start: clamp(.875rem, 2vw, 1.5rem); }
+.site > main {
+  padding-block-start: clamp(.875rem, 2vw, 1.5rem);
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
 .artwork-heading h1 { margin: 0; line-height: 1.2; }

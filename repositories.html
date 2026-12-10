@@ -4,49 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find DitroniX GitHub repositories, documents, PDFs, Wiki guides and code folders.">
-  <title>GitHub Repositories &amp; Resources | DitroniX Documentation</title>
+  <title>Files and Code Folders | DitroniX Documentation</title>
   <link rel="canonical" href="https://ditronix.github.io/repositories.html">
+  <link rel="stylesheet" href="/assets/ditronix-site-layout.css">
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
-  <link rel="stylesheet" href="/assets/repository-directory.css">
+  <link rel="stylesheet" href="/assets/repository-directory.css?v=shared-header">
   <script src="/assets/ditronix-theme.js"></script>
 </head>
-<body class="repository-directory-page">
-  <header>
-    <nav aria-label="Site navigation">
-      <a href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>
-      <a href="/">Documentation</a>
-      <ditronix-theme></ditronix-theme>
-    </nav>
-  </header>
-  <main id="repository-directory">
-    <h1>GitHub Repositories &amp; Resources</h1>
-    <div class="ditronix-doc-filter">
-      <div class="ditronix-doc-filter__search" hidden>
-        <label for="DitronixRepositoryFilter"><strong>Find a repository or search documents and code folders</strong></label>
-        <div class="ditronix-doc-filter__row">
-          <input id="DitronixRepositoryFilter" type="search" placeholder="Repository, document, Wiki or code folder" autocomplete="off">
-          <button type="button" disabled>Clear</button>
+<body>
+  <div class="site">
+    <!-- SITE HEADER -->
+    <main id="repository-directory">
+      <div class="ditronix-doc-filter">
+        <div class="ditronix-doc-filter__actions">
+          <div class="ditronix-doc-filter__search" hidden>
+            <label for="DitronixRepositoryFilter"><strong>Find a repository or search documents and code folders</strong></label>
+            <div class="ditronix-doc-filter__row">
+              <input id="DitronixRepositoryFilter" type="search" placeholder="Repository, document or code folder" autocomplete="off">
+              <button type="button" disabled>Clear</button>
+              <a class="ditronix-support-contact" href="/">Documentation</a>
+            </div>
+          </div>
+          <img class="repository-directory-artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt="">
         </div>
         <p class="ditronix-doc-filter__status" role="status"></p>
       </div>
-      <a class="ditronix-support-contact" href="https://github.com/DitroniX" target="_blank" rel="noopener">DitroniX on GitHub</a>
-    </div>
-    <p>Browse DitroniX project repositories, setup guides, PDFs and example code.</p>
-    <details class="ditronix-pdf-results ditronix-code-results" aria-label="Code folder search results" hidden open>
-      <summary><strong>Matching code folders</strong> <strong class="ditronix-doc-result-count"></strong></summary>
-      <ul></ul><p hidden></p>
-    </details>
-    <details class="ditronix-pdf-results ditronix-text-results" aria-label="Repository and Wiki search results" hidden open>
-      <summary><strong>Matching documents and Wiki pages</strong> <strong class="ditronix-doc-result-count"></strong></summary>
-      <ul></ul>
-    </details>
-    <details class="ditronix-pdf-results" aria-label="PDF search results" hidden open>
-      <summary><strong>Matching PDFs</strong> <strong class="ditronix-doc-result-count"></strong></summary>
-      <ul></ul>
-    </details>
-    <!-- REPOSITORY INVENTORY -->
-  </main>
-  <ditronix-footer></ditronix-footer>
+      <p>Browse <a href="https://github.com/DitroniX" target="_blank" rel="noopener">DitroniX on GitHub</a> for project repositories, setup guides, PDFs and example code.</p>
+      <details class="ditronix-pdf-results ditronix-code-results" aria-label="Code folder search results" hidden open>
+        <summary><strong>Matching code folders</strong> <strong class="ditronix-doc-result-count"></strong></summary>
+        <ul></ul><p hidden></p>
+      </details>
+      <details class="ditronix-pdf-results ditronix-text-results" aria-label="Repository and Wiki search results" hidden open>
+        <summary><strong>Matching documents and Wiki pages</strong> <strong class="ditronix-doc-result-count"></strong></summary>
+        <ul></ul>
+      </details>
+      <details class="ditronix-pdf-results" aria-label="PDF search results" hidden open>
+        <summary><strong>Matching PDFs</strong> <strong class="ditronix-doc-result-count"></strong></summary>
+        <ul></ul>
+      </details>
+      <!-- REPOSITORY INVENTORY -->
+    </main>
+    <ditronix-footer></ditronix-footer>
+  </div>
   <script src="/assets/ditronix-footer.js" defer></script>
   <script src="/assets/repository-directory.js" type="module"></script>
 </body>

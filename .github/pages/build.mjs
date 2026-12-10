@@ -7,6 +7,7 @@ import { Marked } from 'marked';
 import { repositoryInventory } from './repository-inventory.mjs';
 
 const origin = 'https://ditronix.github.io';
+const siteHeader = await readFile('.github/pages/site-header.html', 'utf8');
 const [wikiRoot, site = 'site', repositoryRoot] = process.argv.slice(2);
 const sources = wikiRoot ?? await mkdtemp(path.join(tmpdir(), 'ditronix-wikis-'));
 const projects = JSON.parse((await readFile('.github/pages/projects.json', 'utf8')).replace(/^\uFEFF/, ''));
@@ -245,7 +246,8 @@ for (const [file, sections] of [
   const template = await readFile(target, 'utf8');
   const motorControllers = /<!-- MOTOR CONTROLLERS START -->([\s\S]*?)<!-- MOTOR CONTROLLERS END -->/;
   const motorSection = template.match(motorControllers)?.[1] ?? '';
-  await writeFile(target, template.replace(motorControllers, '').replace('<!-- PROJECTS -->',
+  await writeFile(target, template.replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'DitroniX Project Documentation'))
+    .replace(motorControllers, '').replace('<!-- PROJECTS -->',
     () => sections.join('\n').replace('<!-- MOTOR CONTROLLERS -->', () => motorSection)));
 }
 await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -255,7 +257,9 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
 const directoryPage = path.join(site, 'repositories.html');
 const directoryTemplate = await readFile(directoryPage, 'utf8');
 const directory = await repositoryInventory(!wikiRoot);
-await writeFile(directoryPage, directoryTemplate.replace('<!-- REPOSITORY INVENTORY -->', () => directory));
+await writeFile(directoryPage, directoryTemplate
+  .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
+  .replace('<!-- REPOSITORY INVENTORY -->', () => directory));
 
 const checkedPaths = new Map();
 for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {

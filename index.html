@@ -7,27 +7,6 @@
   <title>DitroniX Project Documentation</title>
   <link rel="canonical" href="https://ditronix.github.io/">
   <style>
-    :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
-    body { margin: 0; }
-    .site { width: min(calc(100% - 2rem), var(--ditronix-document-width, 76rem)); margin-inline: auto; --ditronix-footer-width: 100%; }
-    header { background: var(--ditronix-bar-background); color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
-    .brand { display: grid; grid-template-columns: minmax(0,14rem) auto minmax(0,1fr); grid-template-areas: "logo shop theme" "logo shop tagline"; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
-    .brand > a:first-child { grid-area: logo; align-self: start; min-inline-size: 0; }
-    .brand img { display: block; width: 100%; height: auto; }
-    .brand-tagline { grid-area: tagline; align-self: end; justify-self: end; margin: 0; text-align: end; font-weight: 600; line-height: 1.2; }
-    .brand ditronix-theme { grid-area: theme; align-self: start; justify-self: end; }
-    .brand-links { grid-area: shop; align-self: center; display: flex; flex-wrap: wrap; gap: .5rem; }
-    .brand-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
-    .brand-links a:hover { text-decoration: underline; }
-    @media (max-width: 58rem) {
-      .brand { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "logo theme" "shop shop" "tagline tagline"; }
-      .brand img { max-width: 14rem; }
-    }
-    .shop-artwork { display: block; width: 100%; height: auto; }
-    .artwork-heading { position: relative; }
-    .artwork-heading h1 { position: absolute; inset-inline-start: 0; inset-block-end: 0; max-width: 100%; box-sizing: border-box; padding: .5rem clamp(1rem, 4vw, 2.5rem); border-start-end-radius: .75rem; background: #241841ed; color: #fff; font-size: clamp(1rem, 3.1vw, 2.25rem); }
-    main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
-    main { padding-block-start: clamp(.875rem, 2vw, 1.5rem); }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
     main p { margin-block: .65rem 1.25rem; }
     .project-family { margin-block-start: 1rem; }
@@ -50,6 +29,7 @@
     .project-card nav a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
   </style>
+  <link rel="stylesheet" href="/assets/ditronix-site-layout.css">
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
   <link rel="stylesheet" href="/assets/documentation-search.css?v=repository-button">
   <link rel="prefetch" href="/assets/ditronix-social.svg">
@@ -57,24 +37,7 @@
 </head>
 <body>
   <div class="site">
-    <header>
-      <div class="brand">
-        <a href="/" aria-label="DitroniX Documentation home"><img src="ditronix-logo.png" alt="DitroniX"></a>
-        <nav class="brand-links" aria-label="DitroniX shop links">
-          <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="Visit the DitroniX Shop (opens in a new tab)">Visit the DitroniX Shop</a>
-          <a href="https://ditronix.net/pages/compare-mains-power-energy-monitors" target="_blank" rel="noopener" aria-label="Compare Energy Monitors (opens in a new tab)">Compare Energy Monitors</a>
-        </nav>
-        <ditronix-theme></ditronix-theme>
-        <p class="brand-tagline">Home Automation · Internet of Things · Energy Monitoring</p>
-      </div>
-      <div class="artwork-heading">
-        <picture>
-          <source media="(prefers-reduced-motion: no-preference)" srcset="ditronix-heartbeat-banner.gif">
-          <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
-        </picture>
-        <h1>DitroniX Project Documentation</h1>
-      </div>
-    </header>
+    <!-- SITE HEADER -->
     <main>
       <section class="documentation-search" aria-labelledby="search-label">
         <form role="search" aria-labelledby="search-label">

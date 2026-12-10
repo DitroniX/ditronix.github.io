@@ -1,27 +1,7 @@
-:root { font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
-.repository-directory-page {
-  width: min(calc(100% - 2rem), var(--ditronix-document-width, 76rem));
-  margin: 0 auto;
-  --ditronix-footer-width: 100%;
-}
-.repository-directory-page header {
-  padding: .75rem clamp(1rem, 4vw, 2.5rem);
-  border-radius: 0 0 .75rem .75rem;
-  background: var(--ditronix-bar-background);
-  color: #fff;
-}
-.repository-directory-page header nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
-.repository-directory-page header a { color: inherit; }
-.repository-directory-page header img { display: block; width: 7rem; height: auto; }
-.repository-directory-page header ditronix-theme { margin-inline-start: auto; }
 #repository-directory {
   --directory-surface: #f9f6fb;
   --directory-line: #d0c2dc;
   --directory-ink: #241841;
-  margin-block: .75rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  border-radius: .75rem;
-  background: #f3eff6;
 }
 html[data-theme="dark"] #repository-directory {
   --directory-surface: #30233e;
@@ -29,7 +9,6 @@ html[data-theme="dark"] #repository-directory {
   --directory-ink: #eee7fa;
   background: #231a31;
 }
-#repository-directory h1 { margin: 0 0 .75rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; }
 #repository-directory a { text-underline-offset: .15em; }
 #repository-directory :is(a, button, input, summary):focus-visible { outline: 2px solid #9b72c6; outline-offset: 3px; }
 .ditronix-doc-filter, .ditronix-doc-project, .ditronix-pdf-results {
@@ -40,9 +19,10 @@ html[data-theme="dark"] #repository-directory {
   background: var(--directory-surface);
   overflow-wrap: anywhere;
 }
-.ditronix-doc-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.ditronix-doc-filter__actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
 .ditronix-doc-filter__search { flex: 1 1 22rem; min-width: 0; }
-.ditronix-doc-filter__row { display: flex; gap: .5rem; margin-top: .25rem; }
+.ditronix-doc-filter__row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.repository-directory-artwork { display: block; width: clamp(10rem, 30%, 20rem); height: auto; border-radius: .65rem; margin-inline-start: auto; }
 .ditronix-doc-filter__row :is(input, button) {
   min-height: 2.75rem;
   padding-inline: .75rem;
@@ -52,12 +32,13 @@ html[data-theme="dark"] #repository-directory {
   color: var(--directory-ink);
   font: inherit;
 }
-.ditronix-doc-filter__row input { flex: 1; min-width: 0; }
+.ditronix-doc-filter__row input { flex: 1 1 12rem; min-width: 0; }
 .ditronix-doc-filter__row button:disabled { opacity: .6; }
 .ditronix-doc-filter__row button:not(:disabled), #repository-directory summary { cursor: pointer; }
 .ditronix-doc-filter__status { margin: .3rem 0 0; font-size: .9rem; }
 #repository-directory .ditronix-support-contact {
   display: inline-flex;
+  align-items: center;
   padding: .35rem .65rem;
   border: 1px solid var(--directory-line);
   border-radius: .45rem;

@@ -1,5 +1,6 @@
 :root {
   --ditronix-bar-background: #241841;
+  --ditronix-button-background: #39274e;
   --ditronix-document-width: 76rem;
 }
 
@@ -15,7 +16,7 @@ ditronix-theme label {
   border: 1px solid #9c8db9;
   border-radius: .4rem;
   color: #fff;
-  background: #22145d;
+  background: var(--ditronix-button-background);
   color-scheme: dark;
   font: inherit;
 }

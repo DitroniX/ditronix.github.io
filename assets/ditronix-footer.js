@@ -82,7 +82,8 @@ class DitronixFooter extends HTMLElement {
           <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="DitroniX shop (opens in a new tab)">DitroniX</a> | Dave Williams | G8PUO
         </span>
         <nav class="footer-pages" aria-label="Footer navigation">
-          <a href="/">DitroniX Documentation</a>
+          <a href="/" aria-label="DitroniX Documentation">Documentation</a>
+          <a href="/repositories.html" aria-label="Files and Code Folders">Files &amp; Code</a>
           <a href="https://ditronix.net/pages/contact" target="_blank" rel="noopener" aria-label="Contact (opens in a new tab)">Contact</a>
           <a href="/sitemap.html">Sitemap</a>
           <button type="button" aria-pressed="false" title="Allow Google Analytics to measure visits, downloads and outbound links">Analytics</button>

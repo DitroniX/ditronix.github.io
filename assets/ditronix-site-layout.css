@@ -8,7 +8,7 @@ body { margin: 0; }
 .brand-tagline { grid-area: tagline; align-self: end; justify-self: end; margin: 0; text-align: end; font-weight: 600; line-height: 1.2; }
 .brand ditronix-theme { grid-area: theme; align-self: start; justify-self: end; }
 .brand-links { grid-area: shop; align-self: center; display: flex; flex-wrap: wrap; gap: .5rem; }
-.brand-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: #22145d; color: #fff; text-decoration: none; font-weight: 600; }
+.brand-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid #74639e; border-radius: .65rem; background: var(--ditronix-button-background, #39274e); color: #fff; text-decoration: none; font-weight: 600; }
 .brand-links a:hover { text-decoration: underline; }
 @media (max-width: 58rem) {
   .brand { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "logo theme" "shop shop" "tagline tagline"; }
@@ -45,7 +45,7 @@ html[data-theme="dark"] .site-search-controls :is(input, button) { background: #
 .site-search-controls a.site-search-link {
   display: inline-flex;
   align-items: center;
-  background: #22145d;
+  background: var(--ditronix-button-background, #39274e);
   color: #fff;
   font-size: .875rem;
   font-weight: 650;

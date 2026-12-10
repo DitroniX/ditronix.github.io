@@ -42,14 +42,14 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="script-src \'self\' https://www.googletagmanager.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
     '<title>' + escape(title) + ' | DitroniX</title><link rel="canonical" href="' + origin + url + '">' +
-    '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css">' +
+    '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
     '<script src="/assets/ditronix-theme.js"></script></head><body>' +
     '<header class="site-header"><nav aria-label="Project navigation">' +
     '<a class="site-logo" href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>' +
     projectBrand + '<a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
     '<ditronix-theme></ditronix-theme></nav></header>' +
     '<main class="wiki-layout">' + navigation + '<article>' + body + '</article></main>' +
-    '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js" defer></script></body></html>';
+    '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js?v=files-nav" defer></script></body></html>';
 }
 
 async function renderProject([slug, project, family, description, repo]) {

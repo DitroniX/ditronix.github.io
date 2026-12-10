@@ -29,7 +29,7 @@ html[data-theme="dark"] #repository-directory {
   padding: .35rem .65rem;
   border: 1px solid var(--directory-line);
   border-radius: .45rem;
-  background: #22145d;
+  background: var(--ditronix-button-background, #39274e);
   color: #fff;
   font-weight: 650;
   text-decoration: none;

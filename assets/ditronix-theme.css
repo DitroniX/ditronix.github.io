@@ -1,0 +1,78 @@
+ditronix-theme label {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font: 600 .875rem/1.4 system-ui, sans-serif;
+}
+
+.ditronix-theme-select {
+  padding: .35rem .5rem;
+  border: 1px solid #9c8db9;
+  border-radius: .4rem;
+  color: #fff;
+  background: #22145d;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.ditronix-theme-select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media print {
+  ditronix-theme { display: none; }
+}
+
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    color: #eee7fa;
+    background: #191422;
+  }
+
+  html[data-theme="dark"] main {
+    background: #231a31;
+    border-color: #574765;
+  }
+
+  html[data-theme="dark"] :is(.project-card, .brochure-guides, pre) {
+    background: #30233e;
+    border-color: #675577;
+  }
+
+  html[data-theme="dark"] :is(main, body > p) a {
+    color: #dfc6ff;
+  }
+
+  html[data-theme="dark"] .project-card nav a {
+    color: #fff;
+    background: #3a2658;
+    border-color: #a58bcc;
+  }
+
+  html[data-theme="dark"] .dx-overview {
+    --ink: #f0e8f9;
+    --muted: #dfcfee;
+    --accent: #d1adf3;
+    --line: #635172;
+    --tint: #30243e;
+    color: var(--ink);
+    background: #231a31;
+  }
+
+  html[data-theme="dark"] .dx-overview a {
+    color: #dfc6ff;
+  }
+
+  html[data-theme="dark"] .dx-overview :is(.dx-pdf,.dx-links a,.dx-about-grid a,.dx-integration a,.dx-integration-action a) {
+    color: #eedfff;
+    background: #39274e;
+  }
+
+  html[data-theme="dark"] .dx-overview :is(.dx-pdf,.dx-links a,.dx-about-grid a,.dx-integration a,.dx-integration-action a):hover {
+    background: #503568;
+  }
+
+  html[data-theme="dark"] .brochure-main { background: transparent; }
+}

@@ -31,7 +31,11 @@ for (const name of await readdir('.')) {
   }
 }
 
-function shell(title, url, project, wiki, navigation, body) {
+function shell(title, url, project, wiki, logos, navigation, body) {
+  const projectBrand = logos.length
+    ? '<a class="project-brand" href="./" aria-label="' + escape(project) + ' documentation home">' +
+      logos.map(({ src, alt }) => '<img src="' + src + '" alt="' + escape(alt) + '">').join('') + '</a>'
+    : '<a href="./">' + escape(project) + '</a>';
   return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
@@ -40,7 +44,7 @@ function shell(title, url, project, wiki, navigation, body) {
     '<script src="/assets/ditronix-theme.js"></script></head><body>' +
     '<header class="site-header"><nav aria-label="Project navigation">' +
     '<a class="site-logo" href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>' +
-    '<a href="./">' + escape(project) + '</a><a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
+    projectBrand + '<a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
     '<ditronix-theme></ditronix-theme></nav></header>' +
     '<main class="wiki-layout">' + navigation + '<article>' + body + '</article></main>' +
     '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js" defer></script></body></html>';
@@ -66,6 +70,14 @@ async function renderProject([slug, project, family, description, repo]) {
   const imageJobs = new Map();
   const logo = { 'ipem-s3-ai': 'IPEM S3-AI Logo.png', 'ipem-six': 'IPEM SIX Logo.png' }[slug];
   const logoImage = logo ? image(repoUrl + '/blob/main/' + encodePath('Datasheets and Information/' + logo)) : null;
+  const logos = {
+    epem: [
+      { src: '/assets/project-logos/epem-e36.png', alt: 'EPEM ATM90E36' },
+      { src: '/assets/project-logos/epem-e32.png', alt: 'EPEM ATM90E32' },
+    ],
+    espkite: [{ src: '/assets/project-logos/espkite.png', alt: project }],
+    'ipem-plus': [{ src: '/assets/project-logos/ipem-plus.png', alt: project }],
+  }[slug] ?? (logoImage ? [{ src: route + logoImage, alt: project }] : []);
   let homeImage;
 
   function link(href) {
@@ -155,7 +167,7 @@ async function renderProject([slug, project, family, description, repo]) {
       projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
       '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p>';
     await writeFile(path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
-      shell(title, url, project, wiki, navigation, article));
+      shell(title, url, project, wiki, logos, navigation, article));
     index.push({ title: name === 'Home' ? project + ' documentation' : title, url: origin + url,
       text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() });
   }
@@ -185,16 +197,17 @@ async function renderProject([slug, project, family, description, repo]) {
       }
     } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
   }));
-  const cardImage = logoImage || homeImage;
+  const cardImages = logos.length ? logos : homeImage ? [{ src: route + homeImage, alt: '' }] : [];
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
-  return { project, family, description, route, repoUrl, wiki, cardImage: cardImage && route + cardImage, index };
+  return { project, family, description, route, repoUrl, wiki, cardImages, index };
 }
 
 for (const result of await Promise.all(projects.map(renderProject))) {
-  const { project, family, description, route, repoUrl, wiki, cardImage, index } = result;
+  const { project, family, description, route, repoUrl, wiki, cardImages, index } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
-    (cardImage ? '<img src="' + cardImage + '" alt="">' : '') +
+    (cardImages.length ? '<div class="project-card-artwork">' +
+      cardImages.map(({ src, alt }) => '<img src="' + src + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links"><a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ' +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +

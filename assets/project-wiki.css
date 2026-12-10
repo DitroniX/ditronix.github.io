@@ -17,6 +17,8 @@ body { margin: 0; }
 .site-header ditronix-theme { margin-inline-start: auto; }
 .site-logo { display: inline-flex; align-items: center; }
 .site-logo img { display: block; width: 7rem; height: auto; }
+.project-brand { display: inline-flex; align-items: center; gap: .375rem; }
+.project-brand img { display: block; width: auto; max-width: 8rem; height: 2rem; object-fit: contain; }
 a { color: #50258c; text-underline-offset: .16em; }
 main { margin-block: 1rem; border: 1px solid #d7c9e2; border-radius: .75rem; background: #fff; overflow-wrap: anywhere; }
 img { max-width: 100%; height: auto; }

@@ -34,6 +34,7 @@
     .project-card { display: grid; grid-template-columns: 4.5rem minmax(0,1fr); align-items: start; gap: .6rem .75rem; padding: .75rem; border: 1px solid #d0c2dc; border-radius: .75rem; background: #fff; }
     .project-card img { display: block; width: 100%; height: auto; margin-block-start: .1rem; }
     .project-card-artwork { display: grid; gap: .2rem; }
+    .project-card:not(:has(img)) > div { grid-column: 1 / -1; }
     .project-card:has(.project-card-artwork img + img) { grid-template-columns: 6rem minmax(0,1fr); }
     .project-card-artwork:has(img + img) { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .project-card h3 { margin: 0; font-size: 1.05rem; }

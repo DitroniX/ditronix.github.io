@@ -77,8 +77,12 @@ async function renderProject([slug, project, family, description, repo]) {
     ],
     espkite: [{ src: '/assets/project-logos/espkite.png', alt: project }],
     'ipem-plus': [{ src: '/assets/project-logos/ipem-plus.png', alt: project }],
+    'ipem-nb-iot': [{ src: '/assets/project-logos/ipem-nb-iot.png', alt: project }],
+    'ipem-pihat': [{ src: '/assets/project-logos/ipem-pihat.png', alt: project }],
   }[slug] ?? (logoImage ? [{ src: route + logoImage, alt: project }] : []);
-  let homeImage;
+  let homeImage = slug === 'aqil'
+    ? image(repoUrl + '/blob/main/' + encodePath('Datasheets and Information/AQIL ESP32-C6 SX1262 LoRa Air Quality Monitor IoT Weather Station Board.png'))
+    : undefined;
 
   function link(href) {
     if (href === wiki || href === wiki + '/') return './';
@@ -150,7 +154,7 @@ async function renderProject([slug, project, family, description, repo]) {
 
   for (const [name, page] of [['Home', pages.get('Home')], ...[...pages].filter(([name]) => name !== 'Home')]) {
     const { contents, body } = await render(page.file);
-    if (name === 'Home') homeImage = [...imageJobs.values()].find(({ blob }) =>
+    if (name === 'Home') homeImage ??= [...imageJobs.values()].find(({ blob }) =>
       blob?.[2] === repo || (slug === 'espkite' && blob?.[2] === repo.slice(0, -1)))?.href;
     const title = contents.match(/^# (.+)$/m)?.[1].trim() ?? (name === 'Home' ? project : name.replaceAll('-', ' '));
     const url = route + (name === 'Home' ? '' : page.href);

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://ditronix.github.io/sitemap.xml
+Sitemap: https://ditronix.github.io/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/sitemap.xml

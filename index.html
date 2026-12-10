@@ -20,6 +20,11 @@
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
     main p { margin-block: .65rem 1.25rem; }
+    .project-card { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 40rem; padding: 1rem; border: 1px solid #d0c2dc; border-radius: .75rem; background: #fff; }
+    .project-card img { display: block; width: 100%; height: auto; }
+    .project-card h2 { margin: 0; font-size: 1.35rem; }
+    .project-card p { margin-block: .25rem .75rem; }
+    @media (max-width: 35rem) { .project-card { grid-template-columns: 1fr; } .project-card img { max-width: 11rem; } }
     nav { display: flex; flex-wrap: wrap; gap: .75rem; }
     nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1.2rem; border: 2px solid #291268; border-radius: 2rem; color: #291268; background: #fff; text-decoration: none; font-weight: 650; }
     nav a:first-child { background: #110548; color: #fff; }
@@ -45,12 +50,20 @@
     </header>
     <main>
       <h1>DitroniX Project Documentation</h1>
-      <p>Find setup guides, wiring information and the printable WREN C5 brochure, or browse the shop for boards, kits and accessories.</p>
-      <nav aria-label="Explore DitroniX">
-        <a href="https://ditronix.github.io/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">WREN C5 Documentation</a>
-      </nav>
+      <p>Find product overviews, printable brochures, setup guides and wiring information for DitroniX boards.</p>
+      <article class="project-card">
+        <img src="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/brochure/wren-logo.png" alt="WREN Linear Motor Controller">
+        <div>
+          <h2>WREN C5</h2>
+          <p>Smart control for recliners and two-motor linear actuator projects.</p>
+          <nav aria-label="WREN C5 links">
+            <a href="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">View brochure</a>
+            <a href="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/documentation.html">Documentation</a>
+          </nav>
+        </div>
+      </article>
     </main>
-    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="DitroniX (opens in a new tab)">DitroniX</a> | Dave Williams | G8PUO</footer>
+    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="DitroniX (opens in a new tab)">DitroniX</a> | Dave Williams | G8PUO · <a href="sitemap.html">Sitemap</a></footer>
   </div>
   <script>
     document.getElementById('copyright-year').textContent = new Date().getFullYear();

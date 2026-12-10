@@ -8,10 +8,25 @@
 html[data-theme="dark"] .documentation-search { background: #282034; border-color: #79648b; }
 .documentation-search label { display: block; margin-block-end: .375rem; font-weight: 650; }
 .documentation-search__actions { display: flex; align-items: end; justify-content: space-between; gap: .75rem 1.25rem; }
-.documentation-search__field { flex: 1 1 40rem; min-width: 0; max-width: 40rem; }
+.documentation-search__field { flex: 1 1 0; min-width: 0; }
+.documentation-search__controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+.documentation-search__repositories {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .85rem;
+  border: 1px solid #74639e;
+  border-radius: .65rem;
+  background: #22145d;
+  color: #fff;
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.documentation-search__repositories:hover { text-decoration: underline; }
 .documentation-search__artwork {
   display: block;
-  width: clamp(8rem, 21vw, 15rem);
+  width: clamp(10rem, 30%, 20rem);
   height: auto;
   border-radius: .65rem;
 }
@@ -25,9 +40,9 @@ html[data-theme="dark"] .documentation-search { background: #282034; border-colo
   font-size: .875rem;
 }
 .documentation-search__library p { margin: 0; }
-.documentation-search__library a { color: inherit; text-underline-offset: .18em; }
 .documentation-search__bar {
   display: flex;
+  flex: 1 1 12rem;
   min-width: 0;
   align-items: center;
   gap: .625rem;
@@ -39,7 +54,7 @@ html[data-theme="dark"] .documentation-search { background: #282034; border-colo
 }
 @media (max-width: 36rem) {
   .documentation-search__actions { display: grid; }
-  .documentation-search__artwork { justify-self: end; }
+  .documentation-search__artwork { width: min(70%, 16rem); justify-self: end; }
 }
 .documentation-search__bar svg { flex: none; }
 .documentation-search__bar:focus-within { outline: 2px solid #8d64b1; outline-offset: 2px; }

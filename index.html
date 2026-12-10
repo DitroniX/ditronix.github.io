@@ -51,7 +51,7 @@
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
   </style>
   <link rel="stylesheet" href="/assets/ditronix-theme.css">
-  <link rel="stylesheet" href="/assets/documentation-search.css?v=library-panel">
+  <link rel="stylesheet" href="/assets/documentation-search.css?v=repository-button">
   <link rel="prefetch" href="/assets/ditronix-social.svg">
   <script src="/assets/ditronix-theme.js"></script>
 </head>
@@ -81,17 +81,19 @@
           <div class="documentation-search__actions">
             <div class="documentation-search__field">
               <label for="documentation-query" id="search-label">Search documentation</label>
-              <div class="documentation-search__bar">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
-                <input id="documentation-query" type="search" placeholder="Try RS-485, wiring or Home Assistant" autocomplete="off" aria-controls="documentation-results">
-                <button type="button" hidden>Clear</button>
+              <div class="documentation-search__controls">
+                <div class="documentation-search__bar">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+                  <input id="documentation-query" type="search" placeholder="Try RS-485 or wiring" autocomplete="off" aria-controls="documentation-results">
+                  <button type="button" hidden>Clear</button>
+                </div>
+                <a class="documentation-search__repositories" href="https://ditronix.net/pages/github" target="_blank" rel="noopener" aria-label="Search repositories, files and code folders on the DitroniX shop (opens in a new tab)">Repositories &amp; Files</a>
               </div>
             </div>
             <img class="documentation-search__artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt="">
           </div>
           <div class="documentation-search__library">
             <p data-library-counts>Search project guides, product overviews and brochures.</p>
-            <a href="https://ditronix.net/pages/github" target="_blank" rel="noopener">Search repositories, files and code folders</a>
           </div>
           <p data-search-status role="status"></p>
           <ul id="documentation-results" class="documentation-search__results" hidden></ul>

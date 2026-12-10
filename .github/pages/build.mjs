@@ -105,11 +105,6 @@ async function renderProject([slug, project, family, description, repo]) {
     if (blob?.[2] === repo && /IPEM-Plus-Terminal-Connections\.png$/i.test(blob[4])) {
       blob[4] = blob[4].replace('IPEM-Plus-Terminal-Connections.png', 'IPEM%20Plus%20-%20Terminal%20Connections.png');
     }
-    if (slug === 'aqix' && blob?.[2] === repo &&
-      /^Datasheets and Information\/AQIX(?: ESP32C3-1 SDK (?:Board|Kit)\.jpg|-ESPESP32C3-1U?-N4-SDK v1\.2409\.100-PROTO_PC[AB]_(?:top|bottom)\.png)$/i.test(decode(blob[4]))) {
-      blob[4] = blob[4].replace('Datasheets%20and%20Information/', 'Datasheets%20and%20Information/Archived%20AQIX%20C3/')
-        .replace('_PCB_top.png', '_PCA_top.png');
-    }
     if (blob?.[2].startsWith('IPEM-SIX-') && /ATM90E36A%20Block%20Diagram\.png$/i.test(blob[4])) {
       blob[2] = 'IPEM-S3-AI-ESP32-S3-IoT-Ethernet-Mains-Power-Energy-Monitor';
     }

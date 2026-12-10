@@ -12,6 +12,5 @@
   ["peps", "PEPS", "Raspberry Pi and Pi Zero Boards", "Raspberry Pi expansion-port status monitor.", "PEPS-Raspberry-Pi-Expansion-Port-Status"],
   ["pesb", "PESB", "Raspberry Pi and Pi Zero Boards", "Stripboard for Raspberry Pi prototyping.", "PESB-Pi-Experimenter-Strip-Board"],
   ["aqil", "AQIL", "Environmental Monitoring", "LoRa air-quality monitor and weather station.", "AQIL-ESP32-C6-SX1262-LoRa-Air-Quality-Monitor-IoT-Weather-Station"],
-  ["aqix", "AQIX", "Environmental Monitoring", "Air-quality monitoring and weather station.", "AQIX-Air-Quality-Monitor-IoT-Weather-Station"],
   ["display-panels", "GR34 and GR35 Display Panels", "Display Panels", "DIN enclosure interfaces with switches, LEDs and microSD.", "Display-User-Panel-Switches-LEDs-MicroSD"]
 ]

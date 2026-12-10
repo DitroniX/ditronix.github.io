@@ -30,9 +30,7 @@
     nav a:first-child { background: #110548; color: #fff; }
     nav a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
-    footer { padding: .75rem clamp(1rem, 4vw, 2.5rem); color: #fff; background: #110548; border-radius: .75rem; font-size: .9rem; text-align: center; }
-    footer a { color: inherit; }
-    @media (max-width: 90rem) { main, footer { margin-inline: .75rem; } }
+    @media (max-width: 90rem) { main { margin-inline: .75rem; } }
   </style>
 </head>
 <body>
@@ -63,10 +61,8 @@
         </div>
       </article>
     </main>
-    <footer>&copy; 1981 - <span id="copyright-year">2026</span> <a href="https://ditronix.net/" target="_blank" rel="noopener" aria-label="DitroniX (opens in a new tab)">DitroniX</a> | Dave Williams | G8PUO · <a href="sitemap.html">Sitemap</a></footer>
+    <ditronix-footer></ditronix-footer>
   </div>
-  <script>
-    document.getElementById('copyright-year').textContent = new Date().getFullYear();
-  </script>
+  <script src="/assets/ditronix-footer.js" defer></script>
 </body>
 </html>

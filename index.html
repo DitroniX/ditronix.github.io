@@ -11,9 +11,9 @@
     body { margin: 0; }
     .site { max-width: 90rem; margin-inline: auto; }
     header { background: #110548; color: #fff; }
-    .banner { margin: 0; padding: .4rem 1rem; text-align: center; background: #22145d; font-weight: 600; }
-    .brand { display: flex; align-items: center; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
+    .brand { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
     .brand img { display: block; width: min(14rem, 100%); height: auto; }
+    .brand-tagline { margin: 0; margin-inline-start: auto; text-align: end; font-weight: 600; }
     .shop-artwork { display: block; width: 100%; height: auto; }
     main { margin: .75rem 0; padding: clamp(1.25rem, 5vw, 3.5rem); background: #f3eff6; border-radius: .75rem; }
     h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
@@ -31,8 +31,10 @@
 <body>
   <div class="site">
     <header>
-      <p class="banner">Home Automation · Internet of Things · Energy Monitoring</p>
-      <div class="brand"><img src="ditronix-logo.png" alt="DitroniX"></div>
+      <div class="brand">
+        <img src="ditronix-logo.png" alt="DitroniX">
+        <p class="brand-tagline">Home Automation · Internet of Things · Energy Monitoring</p>
+      </div>
       <img class="shop-artwork" src="ditronix-home-banner.webp" width="2172" height="543" alt="">
     </header>
     <main>

@@ -16,6 +16,10 @@ const pageLink = (url, text) => '<a href="' + escape(url) + '">' + escape(text) 
 const list = (items) => '<ul>' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul>';
 const folderRoute = (repo, folder = '') => '/code/' + encodeURIComponent(repo) + '/' + (folder ? encodePath(folder) + '/' : '');
 const validFolder = (folder) => folder.split('/').every((part) => part && part !== '.' && part !== '..' && !part.includes('\\'));
+const stemArtwork = raw + 'DitroniX/main/Files/';
+const stemFooter = '<p align="center"><a href="https://www.stem.org.uk/"><img src="' + stemArtwork +
+  'STEM%20Learning.png" alt="DitroniX supporting STEM Learning" width="49%"></a> <img src="' + stemArtwork +
+  'STEM%20Ambassadors%20Volunteer.png" alt="STEM Ambassadors Volunteer" width="49%"></p>';
 
 async function loadReadme(url) {
   for (let attempt = 1; ; attempt++) {
@@ -35,6 +39,7 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
   const parser = new Marked({
     renderer: {
       html({ text }) {
+        if (text.trim() === stemFooter) return stemFooter;
         return escape(text.replace(/<!--[\s\S]*?-->/g, '')
           .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, '')
           .replace(/<[^>]*>/g, ' '));

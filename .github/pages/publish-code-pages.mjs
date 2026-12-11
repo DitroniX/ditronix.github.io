@@ -71,7 +71,15 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
       image({ href, text }) {
         const url = URL.parse(href, base);
         if (!url || !['https:', 'http:'].includes(url.protocol)) return escape(text);
-        return '<img src="' + escape(url.href) + '" alt="' + escape(text) + '" loading="lazy">';
+        const githubImage = url.hostname === 'github.com'
+          ? url.pathname.match(/^\/DitroniX\/([\w.-]+)\/blob\/(.+)$/i)
+          : null;
+        let source = githubImage ? raw + githubImage.slice(1).join('/') : url.href;
+        // The original screenshot survives in the project artwork archive.
+        if (url.href === 'https://ditronix.net/wp-content/uploads/2023/04/LMIC-Tasmota-Integration-WebUI-Main.png') {
+          source = '/assets/lmic-tasmota-webui.png';
+        }
+        return '<img src="' + escape(source) + '" alt="' + escape(text) + '" loading="lazy">';
       },
     },
   });

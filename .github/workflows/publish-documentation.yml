@@ -28,6 +28,8 @@ jobs:
       - run: >-
           python -m pip install --only-binary=:all: pymupdf==1.26.7 Pillow==12.1.1
       - run: python .github/pages/optimize-assets.py site
+      - name: Validate documentation images
+        run: python .github/pages/check-images.py site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

@@ -60,6 +60,12 @@ async function renderBrochure(slug, project, destination) {
   const source = path.join('brochures', slug);
   await cp(source, path.join(destination, 'brochure'), { recursive: true });
   const html = await readFile(path.join(source, 'index.html'), 'utf8');
+  const themed = html.replace(/<html\b([^>]*)>/i, '<html$1 data-theme="dark">')
+    .replace('</title>', '</title><script src="/assets/ditronix-theme.js"></script>' +
+      '<link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
+      '<link rel="stylesheet" href="/assets/product-brochure-theme.css">')
+    .replace('</header>', '<ditronix-theme class="no-print"></ditronix-theme></header>');
+  await writeFile(path.join(destination, 'brochure', 'index.html'), themed);
   const index = [{ title: project + ' Product Overview', url: origin + brochure,
     text: html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() }];
   for (const file of await readdir(source)) {

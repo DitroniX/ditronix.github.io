@@ -1,0 +1,35 @@
+@media screen {
+  main > header {
+    flex-wrap: wrap;
+    row-gap: .75rem;
+  }
+
+  html[data-theme="dark"] main > header,
+  html[data-theme="dark"] main > footer {
+    border-color: #635172;
+  }
+
+  html[data-theme="dark"] :is(figure, .specs li, .panel, .about) {
+    background: #30243e;
+    border-color: #635172;
+  }
+
+  html[data-theme="dark"] .lead {
+    color: #d1adf3;
+  }
+
+  html[data-theme="dark"] main .button {
+    background: #39274e;
+    border-color: #a58bcc;
+    color: #eedfff;
+  }
+
+  html[data-theme="dark"] main .button:is(:hover, :focus-visible) {
+    background: #503568;
+  }
+
+  html[data-theme="dark"] :is(main > header > a img, .board-logo) {
+    background: #fff;
+    border-radius: .25rem;
+  }
+}

@@ -55,6 +55,10 @@ export function rewriteDocumentationLinks(html, routes) {
       if (/^\/pages\/github\/?$/i.test(address.pathname)) target = '/repositories.html';
       if (/^\/pages\/github-documentation\/?$/i.test(address.pathname)) target = '/';
     } else if (address.hostname === 'github.com') {
+      if (/^\/DitroniX\/Home-Assistant-Dev\/?$/i.test(address.pathname) &&
+          /<img\b[^>]*(?:esphome|home(?:%20|[ -])assistant)/i.test(label)) {
+        target = routes.get('home-assistant-dev')?.get('home');
+      }
       const wiki = address.pathname.match(/^\/DitroniX\/([^/]+)\/wiki(?:\/([^/]+))?\/?$/i);
       if (wiki && !wiki[2]?.startsWith('_')) {
         const repo = wiki[1].toLowerCase();

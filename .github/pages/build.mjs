@@ -372,10 +372,12 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
     html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css))(?:\?[^"]*)?(?=")/g,
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
-  if (url.pathname.startsWith('/projects/')) {
+  if (url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {
     const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
     html = updated.html;
     rewritten += updated.count;
+  }
+  if (url.pathname.startsWith('/projects/')) {
     const projectRoute = url.pathname.split('/').slice(0, 3).join('/') + '/';
     const code = projectCode.get(projectRoute);
     if (code) html = html.replace('>GitHub Wiki</a>', '>GitHub Wiki</a><a href="' + code + '">Code docs</a>');

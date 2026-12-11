@@ -1,10 +1,10 @@
 @media screen {
-  body {
+  html body {
     --brochure-width: min(100%, var(--ditronix-document-width, 76rem));
     padding-inline: 1rem;
   }
 
-  main {
+  body > main {
     max-width: var(--brochure-width);
   }
 

@@ -20,6 +20,10 @@
   outline-offset: 3px;
 }
 
+.document-print-footer {
+  display: none;
+}
+
 @media print {
   html:has(.wiki-layout > article), body:has(.wiki-layout > article) {
     background: #fff;
@@ -41,14 +45,27 @@
     background: #fff;
   }
 
-  .wiki-layout > article::after {
-    content: "ditronix.net";
-    display: block;
+  .wiki-layout > .document-print-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .75rem;
+    break-inside: avoid;
     margin-block-start: 1.25rem;
     padding-block-start: .35rem;
     border-block-start: 1px solid #666;
     font: 10pt/1.4 system-ui, sans-serif;
     color: #333;
+  }
+
+  .document-print-footer a {
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .document-print-footer a:last-child {
+    white-space: nowrap;
   }
 
   .wiki-layout article :is(table, pre) {

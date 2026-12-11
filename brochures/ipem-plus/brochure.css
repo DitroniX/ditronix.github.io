@@ -2,3 +2,4 @@
 .detail-copy{display:grid;gap:10px;align-content:start}.overview-graphic{align-self:start}.overview-graphic img{height:auto;max-height:255px}.overview-graphic a{color:#472077}@media print{.detail{gap:12px;margin:13px 0}.detail-copy{gap:7px}.overview-graphic img{max-height:190px}.platforms img{width:37px;height:40px}}
 .hero>div{align-self:start}.intro-followup{margin-top:.42em}.detail-copy{align-content:stretch;grid-template-rows:auto 1fr}.detail-copy>.panel{align-self:end}.edition{display:inline-flex;align-items:center;gap:16px;white-space:nowrap}.hero .board-logo{vertical-align:top}@media screen and (max-width:660px){footer{flex-wrap:wrap}}
 .actions .buy{background:#f6f1fb}.actions .buy:hover{background:#ede1f8}
+.about-grid>div{display:flex;flex-direction:column;align-items:flex-start}.about-grid>div>a{margin-top:auto}

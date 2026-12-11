@@ -54,12 +54,31 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js?v=files-nav" defer></script></body></html>';
 }
 
-async function renderProject([slug, project, family, description, repo]) {
+async function renderBrochure(slug, project, destination) {
+  if (!brochureProjects.has(slug)) return { brochure: '', index: [] };
+  const brochure = '/projects/' + slug + '/brochure/';
+  const source = path.join('brochures', slug);
+  await cp(source, path.join(destination, 'brochure'), { recursive: true });
+  const html = await readFile(path.join(source, 'index.html'), 'utf8');
+  const index = [{ title: project + ' Product Overview', url: origin + brochure,
+    text: html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() }];
+  for (const file of await readdir(source)) {
+    if (/\.pdf$/i.test(file)) index.push({ title: project + ' A4 brochure (PDF)', url: origin + brochure + encodeURIComponent(file), text: 'Printable product overview.' });
+  }
+  return { brochure, index };
+}
+
+async function renderProject([slug, project, family, description, repo, brochureOnly = false]) {
   const route = '/projects/' + slug + '/';
-  const brochure = brochureProjects.has(slug) ? route + 'brochure/' : '';
   const destination = path.join(site, 'projects', slug);
   const repoUrl = 'https://github.com/DitroniX/' + repo;
   const wiki = repoUrl + '/wiki';
+  const { brochure, index: brochureIndex } = await renderBrochure(slug, project, destination);
+  if (brochureOnly) {
+    if (!brochure) throw new Error(project + ' brochure is missing');
+    await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: brochureIndex }));
+    return { repo, project, family, description, route, repoUrl, wiki, cardImages: [], index: brochureIndex, brochure, brochureOnly };
+  }
   const source = path.join(sources, repo + '.wiki');
   if (!wikiRoot) execFileSync('git', ['clone', '--depth', '1', wiki.replace('/wiki', '.wiki') + '.git', source], { stdio: 'inherit' });
   await mkdir(path.join(destination, 'images'), { recursive: true });
@@ -216,16 +235,7 @@ async function renderProject([slug, project, family, description, repo]) {
     } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
   }));
   const cardImages = logos.length ? logos : homeImage ? [{ src: route + homeImage, alt: '' }] : [];
-  if (brochure) {
-    const source = path.join('brochures', slug);
-    await cp(source, path.join(destination, 'brochure'), { recursive: true });
-    const html = await readFile(path.join(source, 'index.html'), 'utf8');
-    index.push({ title: project + ' Product Overview', url: origin + brochure,
-      text: html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() });
-    for (const file of await readdir(source)) {
-      if (/\.pdf$/i.test(file)) index.push({ title: project + ' A4 brochure (PDF)', url: origin + brochure + encodeURIComponent(file), text: 'Printable product overview.' });
-    }
-  }
+  index.push(...brochureIndex);
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
   return { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure,
@@ -234,19 +244,19 @@ async function renderProject([slug, project, family, description, repo]) {
 
 const publishedProjects = await Promise.all(projects.map(renderProject));
 for (const result of publishedProjects) {
-  const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure } = result;
+  const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
       cardImages.map(({ src, alt }) => '<img src="' + src + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
-    '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ' +
+    (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ') +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +
     '<a href="' + wiki + '"' + external + ' aria-label="' + escape(project) + ' GitHub Wiki (opens in a new tab)">Wiki</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);
   cardGroups.get(family).push(card);
   sitemap.push(...index.map(({ url }) => url.slice(origin.length)));
-  sitemapGroups.push('<section><h2><a href="' + route + '">' + escape(project) + '</a></h2><ul>' +
+  sitemapGroups.push('<section><h2><a href="' + (brochureOnly ? brochure : route) + '">' + escape(project) + '</a></h2><ul>' +
     index.map(({ title, url }) => '<li><a href="' + url + '">' + escape(title) + '</a></li>').join('') + '</ul></section>');
 }
 
@@ -278,7 +288,7 @@ await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
   .replace('<!-- REPOSITORY INVENTORY -->', () => directory));
 
-const publicWikiRoutes = wikiRoutes(publishedProjects);
+const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
 if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const checkedPaths = new Map();
 let rewritten = 0;

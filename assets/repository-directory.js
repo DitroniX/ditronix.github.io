@@ -85,7 +85,9 @@ function initialize() {
       const path = decodeURIComponent(url.pathname).split('/').slice(3).join(' ');
       const codeDocs = type === 'Code example' || /\/readme(?:\.(?:md|markdown|txt))?$/i.test(url.pathname)
         ? webCodeLinks.get(decodeURIComponent(url.pathname.slice(0, url.pathname.lastIndexOf('/')))) : undefined;
-      documents.push({ link, name, project, type, codeDocs, text: normalize(link.textContent + ' ' + name + ' ' + path) });
+      const readme = link.dataset.readmeText ? decodeURIComponent(link.dataset.readmeText) : '';
+      const text = normalize([link.textContent, name, path, readme].join(' '));
+      documents.push({ link, name, project, type, codeDocs, text });
     }
   }
 

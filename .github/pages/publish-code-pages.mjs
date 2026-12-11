@@ -81,6 +81,7 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
 export async function publishCodePages({ site, groups, directory, render, live, projectRoutes }) {
   const routes = ['/code/'];
   const catalogue = [];
+  const readmeSearch = new Map();
   const readmes = new Map();
   const examples = new Map();
   for (const [, href, attributes] of directory.matchAll(/<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g)) {
@@ -142,6 +143,11 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const body = live && file
           ? renderReadme(await loadReadme(new URL(encodePath(file), branchRoot)), branchRoot, file, folders, repo)
           : '';
+        if (file && body) {
+          const readmeUrl = new URL(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file));
+          const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16000);
+          readmeSearch.set(decodePath(readmeUrl.pathname), text);
+        }
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
         const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
         await writePage(route, repo + ' · ' + folder, introductory + body + links + files);
@@ -154,5 +160,5 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
   await writePage('/code/', 'Code documentation', list(catalogue));
   console.log('Published ' + routes.length + ' code documentation and folder pages.');
-  return routes;
+  return { routes, readmeSearch };
 }

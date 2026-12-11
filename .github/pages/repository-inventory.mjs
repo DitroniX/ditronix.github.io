@@ -23,7 +23,7 @@ export function extractDirectory(html) {
     if (/<(?:script|iframe|object|embed|form|base|meta|style)\b|\s+on[a-z]+\s*=|href\s*=\s*["']\s*(?:javascript|data|vbscript):/i.test(card)) {
       throw new Error('Unexpected markup in a repository card');
     }
-    return card;
+    return card.replace(/ data-readme-text="[^"]*"/g, '');
   });
   const code = JSON.stringify(groups).replaceAll('<', '\\u003c');
   return { html: clean.join('\n') + '\n<script type="application/json" class="ditronix-doc-code-index">\n' + code + '\n</script>', count: cards.length, groups };

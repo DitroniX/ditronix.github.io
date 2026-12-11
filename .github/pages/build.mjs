@@ -372,7 +372,7 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
     html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css))(?:\?[^"]*)?(?=")/g,
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
-  if (url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {
+  if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {
     const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
     html = updated.html;
     rewritten += updated.count;

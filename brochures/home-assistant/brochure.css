@@ -23,3 +23,12 @@
 .device-gallery figure a{overflow:hidden}
 @media screen and (max-width:480px){.device-gallery{grid-template-columns:1fr}.example{grid-template-columns:minmax(0,1fr) 125px}}
 @media print{.wren-phones img{max-height:112px}.integration-art .six-board{height:82px}.device-gallery img{height:135px}}
+
+.intro{max-width:none;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:center}
+.integration-logos{display:flex;justify-content:space-evenly;align-items:center;gap:12px}
+.integration-logos img{width:42%;height:105px;object-fit:contain}
+.integration-art .six-board{height:142px;margin-bottom:0}
+.device-example figcaption{color:#322044}
+[data-theme="dark"] .device-example figcaption{background:#302540;color:#f3eafa}
+@media screen and (max-width:480px){.intro{grid-template-columns:1fr}.integration-logos img{height:65px}}
+@media print{.integration-logos img{height:76px}.integration-art .six-board{height:106px}[data-theme="dark"] .device-example figcaption{background:#ede4f4;color:#322044}}

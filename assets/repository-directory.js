@@ -232,6 +232,7 @@ function initialize() {
     if (directory.status !== 'fulfilled') return;
 
     const repositories = new Map();
+    const brochures = new Map();
     for (const card of directory.value.querySelectorAll('.project-card')) {
       const wiki = card.querySelector('a[href^="https://github.com/DitroniX/"][href$="/wiki"]');
       const docs = [...card.querySelectorAll('nav a')].find((anchor) => anchor.textContent.trim() === 'Docs');
@@ -239,6 +240,24 @@ function initialize() {
       const repo = new URL(wiki.getAttribute('href')).pathname.split('/')[2].toLowerCase();
       const home = new URL(docs.getAttribute('href'), site);
       if (home.origin === site) repositories.set(repo, home);
+      const brochure = [...card.querySelectorAll('nav a[href]')].find((anchor) => anchor.textContent.trim() === 'Brochure');
+      if (brochure) {
+        const url = new URL(brochure.getAttribute('href'), site);
+        if (url.origin === site) brochures.set(repo, url.href);
+      }
+    }
+
+    for (const project of projects) {
+      const repository = project.querySelector('a.ditronix-support-contact[href^="https://github.com/DitroniX/"]');
+      if (!repository) continue;
+      const repo = new URL(repository.href).pathname.split('/')[2].toLowerCase();
+      const url = brochures.get(repo);
+      if (!url) continue;
+      const link = document.createElement('a');
+      link.className = repository.className;
+      link.href = url;
+      link.textContent = 'Brochure';
+      repository.parentElement.append(link);
     }
 
     const pagesByFolder = new Map();

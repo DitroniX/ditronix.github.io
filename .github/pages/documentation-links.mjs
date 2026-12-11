@@ -42,7 +42,7 @@ export function wikiRoutes(projects) {
   ]));
 }
 
-export function rewriteDocumentationLinks(html, routes) {
+export function rewriteDocumentationLinks(html, routes, codePages = new Map()) {
   let count = 0;
   const result = html.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, (link, label) => {
     if (/^(?:Wiki source|GitHub Wiki|Edit on GitHub)$/i.test(label.trim())) return link;
@@ -58,6 +58,15 @@ export function rewriteDocumentationLinks(html, routes) {
       if (/^\/DitroniX\/Home-Assistant-Dev\/?$/i.test(address.pathname) &&
           /<img\b[^>]*(?:esphome|home(?:%20|[ -])assistant)/i.test(label)) {
         target = routes.get('home-assistant-dev')?.get('home');
+      }
+      const folder = address.pathname.match(/^\/DitroniX\/([^/]+)\/tree\/(?:main|master)\/(.+?)\/?$/i);
+      if (folder && !/\b(?:github|source repository)\b/i.test(label)) {
+        try {
+          const route = '/code/' + decodeURIComponent(folder[1] + '/' + folder[2]).toLowerCase() + '/';
+          target = codePages.get(route);
+        } catch {
+          // Leave malformed source URLs alone.
+        }
       }
       const wiki = address.pathname.match(/^\/DitroniX\/([^/]+)\/wiki(?:\/([^/]+))?\/?$/i);
       if (wiki && !wiki[2]?.startsWith('_')) {

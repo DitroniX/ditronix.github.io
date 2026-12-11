@@ -357,6 +357,7 @@ await writeFile(directoryPage, directoryTemplate
 
 const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
 if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
+const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
 const footerAssets = await Promise.all(['ditronix-footer.js', 'product-brochure-theme.css'].map(async (file) => {
   const version = createHash('sha256').update(await readFile(path.join('assets', file))).digest('hex').slice(0, 12);
   return ['/assets/' + file, version];
@@ -373,7 +374,7 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
   if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {
-    const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
+    const updated = rewriteDocumentationLinks(html, publicWikiRoutes, url.pathname === '/repositories.html' ? undefined : codePages);
     html = updated.html;
     rewritten += updated.count;
   }

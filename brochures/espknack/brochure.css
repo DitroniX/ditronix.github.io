@@ -4,3 +4,8 @@
 .actions .buy{background:#f6f1fb}.actions .buy:hover{background:#ede1f8}
 .brochure-review .about-grid>div{display:flex;flex-direction:column;align-items:flex-start}.brochure-review .about-grid>div>a{margin-top:auto}.panel-photos{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7px;height:218px}.panel-photos img{height:auto;max-height:218px}@media print{.panel-photos{height:171px}.panel-photos img{max-height:171px}}
 .about-grid>div{display:flex;flex-direction:column;align-items:flex-start}.about-grid>div>a{margin-top:auto}
+
+.hero .board-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-self:start}
+.hero .board-photos figure{min-width:0;align-self:stretch}
+.hero .board-photos a{display:block}
+.hero .board-photos img{width:100%;aspect-ratio:5/4;object-fit:contain}

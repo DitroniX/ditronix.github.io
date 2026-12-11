@@ -26,6 +26,8 @@ const cardGroups = new Map();
 const sitemap = ['/', '/sitemap.html', '/repositories.html'];
 const sitemapGroups = [];
 const imageErrors = [];
+const directImages = new Set();
+let avoidedImageBytes = 0;
 
 await mkdir(site, { recursive: true });
 for (const name of await readdir('.')) {
@@ -171,6 +173,7 @@ async function renderProject([slug, project, family, description, repo, brochure
   const index = [];
   const sidebar = entries.find((entry) => /^_sidebar\.md$/i.test(entry.name));
   const footer = entries.find((entry) => /^_footer\.md$/i.test(entry.name));
+  const renderedPages = [];
   const render = async (file) => {
     const contents = await readFile(path.join(source, file), 'utf8');
     const wikiLinks = contents.replace(/\[\[([^\]\n]+)\]\]/g, (_, value) => {
@@ -201,12 +204,15 @@ async function renderProject([slug, project, family, description, repo, brochure
     const article = (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
       projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
       '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p>';
-    await writeFile(path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
-      shell(title, url, project, wiki, logos, navigation, article));
+    renderedPages.push({
+      filename: path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
+      html: shell(title, url, project, wiki, logos, navigation, article),
+    });
     index.push({ title: name === 'Home' ? project + ' documentation' : title, url: origin + url,
       text: body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() });
   }
 
+  const directByPath = new Map();
   await Promise.all([...imageJobs.values()].map(async ({ href, key, local, remote, blob }) => {
     const output = path.join(destination, href);
     try {
@@ -217,6 +223,7 @@ async function renderProject([slug, project, family, description, repo, brochure
           try { await cp(path.join(repositoryRoot, blob[2], decode(blob[4])), output); return; } catch { /* Fetch from GitHub. */ }
         }
         const url = new URL(remote);
+        const ditronixRaw = url.hostname === 'raw.githubusercontent.com' && /^\/ditronix\//i.test(url.pathname);
         if (url.protocol !== 'https:' ||
           !['raw.githubusercontent.com', 'github.com', 'user-images.githubusercontent.com', 'camo.githubusercontent.com',
             'private-user-images.githubusercontent.com', 'hackster.imgix.net', 'www.electricaltechnology.org',
@@ -235,20 +242,35 @@ async function renderProject([slug, project, family, description, repo, brochure
             error.status = response.status;
             throw error;
           }
-          return bytes;
+          return { bytes, response };
         };
-        const bytes = await download(url).catch((error) => {
+        const { bytes, response } = await download(url).catch((error) => {
           // Reuse the same image from the current site when its source is temporarily unavailable.
           const transient = !error.status || error.status === 408 || error.status === 429 || error.status >= 500;
           const githubAttachment = url.hostname === 'github.com' && url.pathname.startsWith('/user-attachments/assets/');
-          if (!transient && !githubAttachment && url.hostname !== 'www.electricaltechnology.org') throw error;
+          if (!transient && !ditronixRaw && !githubAttachment && url.hostname !== 'www.electricaltechnology.org') throw error;
           return download(origin + route + href).catch(() => { throw error; });
         });
+        // Link only to verified raw files in DitroniX repositories. Keep copies of
+        // Wiki attachments and any image recovered from the published site.
+        if (!wikiRoot && ditronixRaw && response.url === url.href && response.headers.get('content-type')?.startsWith('image/')) {
+          directByPath.set(href, url.href);
+          directImages.add(url.href);
+          avoidedImageBytes += bytes.length;
+          return;
+        }
         await writeFile(output, bytes);
       }
     } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
   }));
-  const cardImages = logos.length ? logos : homeImage ? [{ src: route + homeImage, alt: '' }] : [];
+  await Promise.all(renderedPages.map(({ filename, html }) =>
+    writeFile(filename, html.replace(/(<img\b[^>]*?\ssrc=")([^"]+)"/gi, (tag, prefix, src) => {
+      const direct = directByPath.get(src.startsWith(route) ? src.slice(route.length) : src);
+      return direct ? prefix + escape(direct) + '"' : tag;
+    }))));
+  const cardImages = logos.length
+    ? logos.map(({ src, alt }) => ({ src: directByPath.get(src.slice(route.length)) ?? src, alt }))
+    : homeImage ? [{ src: directByPath.get(homeImage) ?? route + homeImage, alt: '' }] : [];
   index.push(...brochureIndex);
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
@@ -261,7 +283,7 @@ for (const result of publishedProjects) {
   const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
-      cardImages.map(({ src, alt }) => '<img src="' + src + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
+      cardImages.map(({ src, alt }) => '<img src="' + escape(src) + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
     (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ') +
@@ -275,6 +297,8 @@ for (const result of publishedProjects) {
 }
 
 if (imageErrors.length) throw new Error('Broken Wiki images:\n' + imageErrors.sort().join('\n'));
+console.log('Linked ' + directImages.size + ' GitHub images directly, avoiding ' +
+  (avoidedImageBytes / 1_000_000).toFixed(1) + ' MB in the Pages upload.');
 for (const [file, sections] of [
   ['index.html', [...cardGroups].flatMap(([family, cards]) => {
     const section = '<section class="project-family"><h2>' + escape(family) +

@@ -1,0 +1,63 @@
+.document-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  margin-inline-start: auto;
+}
+
+.document-print {
+  padding: .35rem .65rem;
+  border: 1px solid #9c8db9;
+  border-radius: .4rem;
+  color: #fff;
+  background: var(--ditronix-button-background, #39274e);
+  font: 600 .875rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.document-print:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media print {
+  html:has(.wiki-layout > article), body:has(.wiki-layout > article) {
+    background: #fff;
+    color: #000;
+  }
+
+  body:has(.wiki-layout > article) > :is(.site-header, ditronix-footer),
+  .wiki-layout > aside {
+    display: none;
+  }
+
+  main.wiki-layout {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
+  .wiki-layout article :is(table, pre) {
+    overflow: visible;
+  }
+
+  .wiki-layout article table {
+    display: table;
+  }
+
+  .wiki-layout article pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .wiki-layout article :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .wiki-layout article tr {
+    break-inside: avoid;
+  }
+}

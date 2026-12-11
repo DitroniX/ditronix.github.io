@@ -301,18 +301,27 @@ await writeFile(directoryPage, directoryTemplate
 
 const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
 if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
+const footerAssets = await Promise.all(['ditronix-footer.js', 'product-brochure-theme.css'].map(async (file) => {
+  const version = createHash('sha256').update(await readFile(path.join('assets', file))).digest('hex').slice(0, 12);
+  return ['/assets/' + file, version];
+}));
 const checkedPaths = new Map();
 let rewritten = 0;
 for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {
   const url = new URL(file.split(path.sep).join('/'), origin);
   const filename = path.join(site, file);
-  let html = await readFile(filename, 'utf8');
+  const original = await readFile(filename, 'utf8');
+  let html = original;
+  for (const [asset, version] of footerAssets) {
+    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css))(?:\?[^"]*)?(?=")/g,
+      (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
+  }
   if (url.pathname.startsWith('/projects/')) {
     const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
-    if (updated.count) await writeFile(filename, updated.html);
     html = updated.html;
     rewritten += updated.count;
   }
+  if (html !== original) await writeFile(filename, html);
   for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {
     const linked = URL.parse(reference.replaceAll('&amp;', '&'), url);
     if (linked?.origin !== origin || linked.pathname.startsWith('/WREN-Recliner-')) continue;

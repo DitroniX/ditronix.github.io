@@ -68,6 +68,17 @@ class DitronixFooter extends HTMLElement {
         .social-links a:hover { background: #ffffff19; }
         .social-links svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
         .copyright { text-align: center; font-size: .75rem; }
+        dialog {
+          max-width: min(26rem, calc(100% - 2rem));
+          border: 1px solid #a58bcc;
+          border-radius: .75rem;
+          background: var(--ditronix-bar-background, #241841);
+          color: #fff;
+          font: .9rem/1.5 system-ui, sans-serif;
+        }
+        dialog::backdrop { background: #0009; }
+        dialog h2 { margin-top: 0; }
+        dialog .close { margin-inline-start: 1rem; }
         @media (max-width: 56rem) {
           footer { grid-template-columns: 1fr; }
           .social-links, .footer-pages { justify-content: center; }
@@ -86,11 +97,21 @@ class DitronixFooter extends HTMLElement {
           <a href="/repositories.html" aria-label="Files and Code Folders">Files &amp; Code</a>
           <a href="https://ditronix.net/pages/contact" target="_blank" rel="noopener" aria-label="Contact (opens in a new tab)">Contact</a>
           <a href="/sitemap.html">Sitemap</a>
-          <button type="button" aria-pressed="false" title="Allow Google Analytics to measure visits, downloads and outbound links">Analytics</button>
+          <button type="button" class="privacy" aria-haspopup="dialog">Privacy</button>
+          <a href="https://ditronix.net/">Shop</a>
         </nav>
       </footer>
+      <dialog aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy preferences</h2>
+        <p>Allow Google Analytics to measure visits, downloads and outbound links. You can change this preference at any time.</p>
+        <button type="button" class="analytics" aria-pressed="false">Allow analytics</button>
+        <button type="button" class="close">Close</button>
+      </dialog>
     `;
-    const analyticsButton = shadow.querySelector('button');
+    const privacyDialog = shadow.querySelector('dialog');
+    shadow.querySelector('.privacy').addEventListener('click', () => privacyDialog.showModal());
+    shadow.querySelector('.close').addEventListener('click', () => privacyDialog.close());
+    const analyticsButton = shadow.querySelector('.analytics');
     const updateAnalytics = (enabled) => {
       analyticsButton.setAttribute('aria-pressed', String(enabled));
       if (enabled) startAnalytics();

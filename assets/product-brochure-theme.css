@@ -1,6 +1,7 @@
 @media screen {
   body {
-    --brochure-width: 1050px;
+    --brochure-width: min(100%, var(--ditronix-document-width, 76rem));
+    padding-inline: 1rem;
   }
 
   main {
@@ -8,7 +9,7 @@
   }
 
   body > ditronix-footer {
-    --ditronix-footer-width: min(100%, var(--brochure-width));
+    --ditronix-footer-width: var(--brochure-width);
   }
 
   main > header {

@@ -217,13 +217,18 @@ async function renderProject([slug, project, family, description, repo, brochure
             'cdn.shopify.com', 'ditronix.net'].includes(url.hostname)) throw new Error('Unrecognised image host');
         const download = async (location) => {
           const response = await fetch(location, { signal: AbortSignal.timeout(25000) });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
+          if (!response.ok) {
+            const error = new Error('HTTP ' + response.status);
+            error.status = response.status;
+            throw error;
+          }
           return response;
         };
         const response = await download(url).catch((error) => {
-          // These guides already published a copy of the third-party wiring diagram.
-          if (url.hostname !== 'www.electricaltechnology.org') throw error;
-          return download(origin + route + href);
+          // Reuse the same image from the current site when its source is temporarily unavailable.
+          const transient = !error.status || error.status === 408 || error.status === 429 || error.status >= 500;
+          if (!transient && url.hostname !== 'www.electricaltechnology.org') throw error;
+          return download(origin + route + href).catch(() => { throw error; });
         });
         const bytes = Buffer.from(await response.arrayBuffer());
         const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));

@@ -47,6 +47,14 @@ function initialize() {
     if (!count) group.open = false;
   };
   const codeData = root.querySelector('.ditronix-doc-code-index').textContent;
+  const webCodeLinks = new Map();
+  for (const { repo, branch, paths } of JSON.parse(codeData)) {
+    for (const path of paths) {
+      const folder = path.split('/').map(encodeURIComponent).join('/');
+      webCodeLinks.set('/DitroniX/' + repo + '/blob/' + branch + '/' + path,
+        '/code/' + encodeURIComponent(repo) + '/' + folder + '/');
+    }
+  }
   const codeIndex = new Map(JSON.parse(codeData).map((group) => [group.repo, group]));
   const codeFolders = entries.flatMap(({ project, name }) => {
     const group = codeIndex.get(name.trim());
@@ -74,7 +82,9 @@ function initialize() {
       const url = new URL(link.href);
       const type = url.pathname.includes('/blob/') ? 'Repository document' : 'Wiki page';
       const path = decodeURIComponent(url.pathname).split('/').slice(3).join(' ');
-      documents.push({ link, name, project, type, text: normalize(link.textContent + ' ' + name + ' ' + path) });
+      const codeDocs = /\/readme(?:\.(?:md|markdown|txt))?$/i.test(url.pathname)
+        ? webCodeLinks.get(decodeURIComponent(url.pathname.slice(0, url.pathname.lastIndexOf('/')))) : undefined;
+      documents.push({ link, name, project, type, codeDocs, text: normalize(link.textContent + ' ' + name + ' ' + path) });
     }
   }
 
@@ -171,7 +181,7 @@ function initialize() {
     });
     resultsList.replaceChildren(...rows);
     setResultCount(results, matches.length);
-    textList.replaceChildren(...matchingDocuments.map(({ link, name, type, related }) => {
+    textList.replaceChildren(...matchingDocuments.map(({ link, name, type, related, codeDocs }) => {
       const row = document.createElement('li');
       const shown = document.createElement('a');
       shown.href = link.href;
@@ -183,6 +193,12 @@ function initialize() {
       const context = document.createElement('small');
       context.textContent = (related ? 'Related ' + type.toLowerCase() : type) + ' · ' + name;
       row.append(shown, context);
+      if (codeDocs) {
+        const readme = document.createElement('a');
+        readme.href = codeDocs;
+        readme.textContent = 'Read on DitroniX';
+        row.append(readme);
+      }
       return row;
     }));
     setResultCount(textResults, matchingDocuments.length);

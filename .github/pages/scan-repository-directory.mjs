@@ -9,7 +9,7 @@ const owner = 'DitroniX';
 const github = `https://github.com/${owner}`;
 const ignored = /(?:^|\/)(?:\.[^/]+|node_modules|__pycache__|dist|build|vendor)(?:\/|$)/i;
 const textDocument = /\.(?:md|markdown|mdx|rst|adoc|asciidoc|html?|textile|mediawiki|org|creole|rdoc|txt)$/i;
-const codeRoots = { Eagle: 'Files/User Language Programs (ulp)', 'Home-Assistant-Dev': 'components' };
+const codeRoots = { Eagle: ['Files/User Language Programs (ulp)'], 'Home-Assistant-Dev': ['components', 'YAML Examples'] };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const encodePath = (value) => value.split('/').map((part) => encodeURIComponent(part)
   .replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)).join('/');
@@ -75,7 +75,7 @@ async function inventory(repo, dir, baseline) {
   const { name, default_branch: branch } = repo;
   if (!/^[a-zA-Z0-9_.-]+$/.test(name) || ['.', '..'].includes(name) || !branch) throw new Error(`Invalid repository metadata for ${name}.`);
   const tree = await readTree(dir, name, `refs/heads/${branch}`);
-  const root = codeRoots[name] ?? 'Code';
+  const roots = codeRoots[name] ?? ['Code'];
   // Keep Android module links and release docs, but omit their internal source sets.
   const androidSourceRoots = tree
     .filter((file) => file.type === 'blob' && /(?:^|\/)src\/main\/AndroidManifest\.xml$/.test(file.path))
@@ -83,9 +83,9 @@ async function inventory(repo, dir, baseline) {
   const isIndexable = (file) => !ignored.test(file.path)
     && !androidSourceRoots.some((root) => file.path === root || file.path.startsWith(root + '/'));
   const paths = tree.filter((file) => file.type === 'tree' && isIndexable(file)
-    && (file.path === root || file.path.startsWith(`${root}/`))).map((file) => file.path);
+    && roots.some((root) => file.path === root || file.path.startsWith(`${root}/`))).map((file) => file.path);
   const docs = tree.filter((file) => file.type === 'blob' && isIndexable(file)
-    && (textDocument.test(file.path) || /\.pdf$/i.test(file.path))
+    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path))
     && !/(?:^|\/)(?:CMakeLists|requirements)\.txt$/i.test(file.path));
   let wiki = [];
   let wikiUnavailable = false;
@@ -101,7 +101,7 @@ async function inventory(repo, dir, baseline) {
   }
   const base = `${github}/${name}`;
   const branchUrl = encodePath(branch);
-  const code = paths.length ? `${base}/tree/${branchUrl}/${encodePath(root)}` : null;
+  const code = paths.length ? `${base}/tree/${branchUrl}/${encodePath(paths[0])}` : null;
   const links = new Set(paths.map((folder) => `${base}/tree/${branchUrl}/${encodePath(folder)}`));
   for (const file of docs) {
     file.url = `${base}/blob/${branchUrl}/${encodePath(file.path)}`;

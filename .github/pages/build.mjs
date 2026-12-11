@@ -4,7 +4,8 @@ import { access, cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Marked } from 'marked';
-import { repositoryInventory } from './repository-inventory.mjs';
+import { extractDirectory, repositoryInventory } from './repository-inventory.mjs';
+import { publishCodePages } from './publish-code-pages.mjs';
 import { addWrenRoutes, rewriteDocumentationLinks, wikiRoutes } from './documentation-links.mjs';
 
 const origin = 'https://ditronix.github.io';
@@ -279,6 +280,18 @@ async function renderProject([slug, project, family, description, repo, brochure
 }
 
 const publishedProjects = await Promise.all(projects.map(renderProject));
+const directory = await repositoryInventory(!wikiRoot);
+const { groups: codeGroups } = extractDirectory(directory);
+const withCode = new Set(codeGroups.map(({ repo }) => repo));
+const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(repo))
+  .map(({ route, repo }) => [route, '/code/' + encodeURIComponent(repo) + '/']));
+const codeProjectRoutes = new Map(publishedProjects.map(({ repo, route, brochureOnly, brochure }) =>
+  [repo, brochureOnly ? brochure : route]));
+const codeRoutes = await publishCodePages({
+  site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
+});
+sitemap.push(...codeRoutes);
+sitemapGroups.push('<section><h2><a href="/code/">Code documentation</a></h2></section>');
 const storefrontProjects = publishedProjects.map(({ project, route, brochure, brochureOnly }) => ({
   title: project,
   documentation: brochureOnly ? null : origin + route,
@@ -288,13 +301,14 @@ const wrenOverview = origin + '/WREN-Recliner-Linear-Motor-Controller-IoT-Home-A
 storefrontProjects.push({ title: 'WREN C5', documentation: wrenOverview, brochure: wrenOverview });
 await writeFile(path.join(site, 'project-sitemap.json'), JSON.stringify(storefrontProjects));
 for (const result of publishedProjects) {
-  const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
+  const { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
       cardImages.map(({ src, alt }) => '<img src="' + escape(src) + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
     (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ') +
+    (withCode.has(repo) ? '<a href="/code/' + encodeURIComponent(repo) + '/">Code docs</a> ' : '') +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +
     '<a href="' + wiki + '"' + external + ' aria-label="' + escape(project) + ' GitHub Wiki (opens in a new tab)">Wiki</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);
@@ -329,7 +343,6 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
 
 const directoryPage = path.join(site, 'repositories.html');
 const directoryTemplate = await readFile(directoryPage, 'utf8');
-const directory = await repositoryInventory(!wikiRoot);
 await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
   .replace('<!-- REPOSITORY INVENTORY -->', () => directory));
@@ -355,6 +368,9 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
     const updated = rewriteDocumentationLinks(html, publicWikiRoutes);
     html = updated.html;
     rewritten += updated.count;
+    const projectRoute = url.pathname.split('/').slice(0, 3).join('/') + '/';
+    const code = projectCode.get(projectRoute);
+    if (code) html = html.replace('>GitHub Wiki</a>', '>GitHub Wiki</a><a href="' + code + '">Code docs</a>');
   }
   if (html !== original) await writeFile(filename, html);
   for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {

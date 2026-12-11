@@ -1,0 +1,146 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { Marked } from 'marked';
+
+const github = 'https://github.com/DitroniX/';
+const raw = 'https://raw.githubusercontent.com/DitroniX/';
+const readmeName = /^readme(?:\.(?:md|markdown|txt))?$/i;
+const encodePath = (value) => value.split('/').map(encodeURIComponent).join('/');
+const decodePath = (value) => {
+  try { return decodeURIComponent(value); } catch { return value; }
+};
+const escape = (value) => value.replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[c]);
+const pageLink = (url, text) => '<a href="' + escape(url) + '">' + escape(text) + '</a>';
+const list = (items) => '<ul>' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul>';
+const folderRoute = (repo, folder = '') => '/code/' + encodeURIComponent(repo) + '/' + (folder ? encodePath(folder) + '/' : '');
+const validFolder = (folder) => folder.split('/').every((part) => part && part !== '.' && part !== '..' && !part.includes('\\'));
+
+async function loadReadme(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return (await response.text()).replace(/^\uFEFF/, '');
+    } catch (error) {
+      if (attempt === 3) throw new Error('Could not read ' + url + ': ' + error.message, { cause: error });
+      await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+    }
+  }
+}
+
+function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
+  const base = new URL(encodePath(sourcePath), branchRoot);
+  const parser = new Marked({
+    renderer: {
+      html({ text }) {
+        return escape(text.replace(/<!--[\s\S]*?-->/g, '')
+          .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, '')
+          .replace(/<[^>]*>/g, ' '));
+      },
+      heading({ tokens, depth }) {
+        const title = this.parser.parseInline(tokens);
+        const id = title.replace(/<[^>]*>/g, '').toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/\s+/g, '-');
+        const level = Math.max(2, depth);
+        return '<h' + level + ' id="' + escape(id) + '">' + title + '</h' + level + '>';
+      },
+      link({ href, tokens }) {
+        const text = this.parser.parseInline(tokens);
+        if (href.startsWith('#')) return '<a href="' + escape(href) + '">' + text + '</a>';
+        const resolved = URL.parse(href, base);
+        if (!resolved || !['https:', 'http:', 'mailto:'].includes(resolved.protocol)) return text;
+        let destination = resolved.href;
+        if (destination.startsWith(branchRoot)) {
+          const relative = decodePath(resolved.pathname.slice(new URL(branchRoot).pathname.length)).replace(/\/$/, '');
+          const folder = readmeName.test(path.posix.basename(relative)) ? path.posix.dirname(relative) : relative;
+          if (folders.has(folder)) {
+            destination = folderRoute(repo, folder) + resolved.hash;
+          } else {
+            const branch = branchRoot.slice((raw + repo + '/').length, -1);
+            destination = github + repo + '/blob/' + branch + '/' + encodePath(relative) + resolved.hash;
+          }
+        }
+        return '<a href="' + escape(destination) + '">' + text + '</a>';
+      },
+      image({ href, text }) {
+        const url = URL.parse(href, base);
+        if (!url || !['https:', 'http:'].includes(url.protocol)) return escape(text);
+        return '<img src="' + escape(url.href) + '" alt="' + escape(text) + '" loading="lazy">';
+      },
+    },
+  });
+  return parser.parse(markdown);
+}
+
+export async function publishCodePages({ site, groups, directory, render, live, projectRoutes }) {
+  const routes = ['/code/'];
+  const catalogue = [];
+  const readmes = new Map();
+  for (const [href] of directory.matchAll(/https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+/g)) {
+    const file = new URL(href);
+    const segments = file.pathname.split('/');
+    if (!readmeName.test(decodePath(segments.at(-1)))) continue;
+    const key = decodePath(file.pathname.slice(0, file.pathname.lastIndexOf('/')));
+    if (!readmes.has(key) || /\.md$/i.test(file.pathname)) readmes.set(key, segments.at(-1));
+  }
+
+  const jobs = [];
+  const writePage = async (route, title, body) => {
+    const destination = path.join(site, decodeURIComponent(route), 'index.html');
+    await mkdir(path.dirname(destination), { recursive: true });
+    const navigation = '<aside aria-label="Code navigation">' +
+      list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
+        pageLink('/sitemap.html', 'Documentation sitemap')]) + '</aside>';
+    await writeFile(destination, render(title, route, 'Code documentation', '/repositories.html', [], navigation, '<h1>' + escape(title) + '</h1>' + body)
+      .replace('>GitHub Wiki</a>', '>Files and Code Folders</a>'));
+  };
+
+  for (const { repo, branch, paths } of groups) {
+    const folders = new Set(paths.filter(validFolder));
+    if (!folders.size) continue;
+    const branchRoot = raw + repo + '/' + encodePath(branch) + '/';
+    const repoRoute = folderRoute(repo);
+    const docs = projectRoutes.get(repo);
+    const repoTitle = repo + ' code examples';
+    const children = new Map();
+    for (const folder of folders) {
+      const parent = path.posix.dirname(folder);
+      const container = folders.has(parent) ? parent : '';
+      if (!children.has(container)) children.set(container, []);
+      children.get(container).push(folder);
+    }
+    const folderLinks = (parent) => list((children.get(parent) ?? []).map((folder) =>
+      pageLink(folderRoute(repo, folder), parent ? path.posix.basename(folder) : folder)));
+    routes.push(repoRoute);
+    catalogue.push(pageLink(repoRoute, repo));
+    jobs.push(() => writePage(repoRoute, repoTitle,
+      '<p>' + pageLink(github + repo, 'GitHub repository') + (docs ? ' · ' + pageLink(docs, 'Project documentation') : '') + '</p>' + folderLinks('')));
+    for (const folder of folders) {
+      const route = folderRoute(repo, folder);
+      const encoded = encodePath(folder);
+      const source = github + repo + '/tree/' + encodePath(branch) + '/' + encoded;
+      const readme = readmes.get('/DitroniX/' + repo + '/blob/' + branch + '/' + folder);
+      const parent = path.posix.dirname(folder);
+      const up = folders.has(parent) ? folderRoute(repo, parent) : repoRoute;
+      routes.push(route);
+      jobs.push(async () => {
+        const file = readme && folder + '/' + decodeURIComponent(readme);
+        const introductory = '<p>' + pageLink(up, 'Parent code index') + ' · ' + pageLink(source, 'Browse source on GitHub')
+          + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
+        const body = live && file
+          ? renderReadme(await loadReadme(new URL(encodePath(file), branchRoot)), branchRoot, file, folders, repo)
+          : '';
+        const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
+        await writePage(route, repo + ' · ' + folder, introductory + body + links);
+      });
+    }
+  }
+
+  for (let start = 0; start < jobs.length; start += 12) {
+    await Promise.all(jobs.slice(start, start + 12).map((job) => job()));
+  }
+  await writePage('/code/', 'Code documentation', list(catalogue));
+  console.log('Published ' + routes.length + ' code documentation and folder pages.');
+  return routes;
+}

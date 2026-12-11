@@ -26,7 +26,7 @@ export function extractDirectory(html) {
     return card;
   });
   const code = JSON.stringify(groups).replaceAll('<', '\\u003c');
-  return { html: clean.join('\n') + '\n<script type="application/json" class="ditronix-doc-code-index">\n' + code + '\n</script>', count: cards.length };
+  return { html: clean.join('\n') + '\n<script type="application/json" class="ditronix-doc-code-index">\n' + code + '\n</script>', count: cards.length, groups };
 }
 
 export async function repositoryInventory(live) {

@@ -48,7 +48,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<meta http-equiv="Content-Security-Policy" content="script-src \'self\' https://www.googletagmanager.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
     '<title>' + escape(title) + ' | DitroniX</title><link rel="canonical" href="' + origin + url + '">' +
     '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
-    '<link rel="stylesheet" href="/assets/document-print.css">' +
+    '<link rel="stylesheet" href="/assets/document-print.css?v=footer">' +
     '<script src="/assets/ditronix-theme.js"></script><script src="/assets/document-print.js" defer></script></head><body>' +
     '<header class="site-header"><nav aria-label="Project navigation">' +
     '<a class="site-logo" href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>' +
@@ -204,8 +204,8 @@ async function renderProject([slug, project, family, description, repo, brochure
       return '<h' + level + ' id="' + escape(id) + '">' + value + '</h' + level + '>';
     });
     const article = (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
-      projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
-      '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p>';
+      '<footer class="document-source-footer">' + projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
+      '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p></footer>';
     renderedPages.push({
       filename: path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
       html: shell(title, url, project, wiki, logos, navigation, article),

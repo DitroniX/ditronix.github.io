@@ -27,7 +27,8 @@
   }
 
   body:has(.wiki-layout > article) > :is(.site-header, ditronix-footer),
-  .wiki-layout > aside {
+  .wiki-layout > aside,
+  .wiki-layout article .document-source-footer {
     display: none;
   }
 
@@ -38,6 +39,16 @@
     padding: 0;
     border: 0;
     background: #fff;
+  }
+
+  .wiki-layout > article::after {
+    content: "ditronix.net";
+    display: block;
+    margin-block-start: 1.25rem;
+    padding-block-start: .35rem;
+    border-block-start: 1px solid #666;
+    font: 10pt/1.4 system-ui, sans-serif;
+    color: #333;
   }
 
   .wiki-layout article :is(table, pre) {

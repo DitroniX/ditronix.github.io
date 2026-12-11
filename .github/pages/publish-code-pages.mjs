@@ -83,6 +83,16 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
       },
     },
   });
+  // The standard repository footer ends with the shared STEM artwork.
+  const trimmed = markdown.trimEnd();
+  const heading = trimmed.lastIndexOf('\n## Further information');
+  if (heading !== -1 && trimmed.endsWith(stemFooter)) {
+    const intro = trimmed.slice(0, heading).trimEnd();
+    const project = intro.match(/(?:^|\n)\[Project README\]\([^\n]+\)$/);
+    const start = project?.index ?? heading;
+    return parser.parse(markdown.slice(0, start)) + '<footer class="document-source-footer">' +
+      parser.parse(markdown.slice(start)) + '</footer>';
+  }
   return parser.parse(markdown);
 }
 

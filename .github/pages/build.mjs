@@ -279,6 +279,14 @@ async function renderProject([slug, project, family, description, repo, brochure
 }
 
 const publishedProjects = await Promise.all(projects.map(renderProject));
+const storefrontProjects = publishedProjects.map(({ project, route, brochure, brochureOnly }) => ({
+  title: project,
+  documentation: brochureOnly ? null : origin + route,
+  brochure: brochure ? origin + brochure : null,
+}));
+const wrenOverview = origin + '/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/';
+storefrontProjects.push({ title: 'WREN C5', documentation: wrenOverview, brochure: wrenOverview });
+await writeFile(path.join(site, 'project-sitemap.json'), JSON.stringify(storefrontProjects));
 for (const result of publishedProjects) {
   const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +

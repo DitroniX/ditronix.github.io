@@ -1,4 +1,16 @@
 @media screen {
+  body {
+    --brochure-width: 1050px;
+  }
+
+  main {
+    max-width: var(--brochure-width);
+  }
+
+  body > ditronix-footer {
+    --ditronix-footer-width: min(100%, var(--brochure-width));
+  }
+
   main > header {
     flex-wrap: wrap;
     row-gap: .75rem;

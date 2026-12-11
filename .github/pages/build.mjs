@@ -12,6 +12,7 @@ const siteHeader = await readFile('.github/pages/site-header.html', 'utf8');
 const [wikiRoot, site = 'site', repositoryRoot] = process.argv.slice(2);
 const sources = wikiRoot ?? await mkdtemp(path.join(tmpdir(), 'ditronix-wikis-'));
 const projects = JSON.parse((await readFile('.github/pages/projects.json', 'utf8')).replace(/^\uFEFF/, ''));
+const brochureProjects = new Set(await readdir('brochures'));
 const escape = (s) => s.replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
@@ -55,6 +56,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
 
 async function renderProject([slug, project, family, description, repo]) {
   const route = '/projects/' + slug + '/';
+  const brochure = brochureProjects.has(slug) ? route + 'brochure/' : '';
   const destination = path.join(site, 'projects', slug);
   const repoUrl = 'https://github.com/DitroniX/' + repo;
   const wiki = repoUrl + '/wiki';
@@ -162,6 +164,7 @@ async function renderProject([slug, project, family, description, repo]) {
     const title = contents.match(/^# (.+)$/m)?.[1].trim() ?? (name === 'Home' ? project : name.replaceAll('-', ' '));
     const url = route + (name === 'Home' ? '' : page.href);
     const navigation = '<aside aria-label="Wiki page tree"><details open><summary>Wiki pages</summary>' + customTree +
+      (brochure ? '<p><a href="' + brochure + '">Product brochure</a></p>' : '') +
       '<ul>' + [['Home', pages.get('Home')], ...[...pages].filter(([entry]) => entry !== 'Home')].map(([entry, target]) =>
         '<li><a href="' + target.href + '"' + (entry === name ? ' aria-current="page"' : '') + '>' +
         escape(entry === 'Home' ? 'Wiki Home' : entry.replaceAll('-', ' ')) + '</a></li>').join('') +
@@ -213,20 +216,31 @@ async function renderProject([slug, project, family, description, repo]) {
     } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
   }));
   const cardImages = logos.length ? logos : homeImage ? [{ src: route + homeImage, alt: '' }] : [];
+  if (brochure) {
+    const source = path.join('brochures', slug);
+    await cp(source, path.join(destination, 'brochure'), { recursive: true });
+    const html = await readFile(path.join(source, 'index.html'), 'utf8');
+    index.push({ title: project + ' Product Overview', url: origin + brochure,
+      text: html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() });
+    for (const file of await readdir(source)) {
+      if (/\.pdf$/i.test(file)) index.push({ title: project + ' A4 brochure (PDF)', url: origin + brochure + encodeURIComponent(file), text: 'Printable product overview.' });
+    }
+  }
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
-  return { repo, project, family, description, route, repoUrl, wiki, cardImages, index,
+  return { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure,
     pages: new Map([...pages].map(([name, page]) => [name, page.href])) };
 }
 
 const publishedProjects = await Promise.all(projects.map(renderProject));
 for (const result of publishedProjects) {
-  const { project, family, description, route, repoUrl, wiki, cardImages, index } = result;
+  const { project, family, description, route, repoUrl, wiki, cardImages, index, brochure } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
       cardImages.map(({ src, alt }) => '<img src="' + src + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
-    '<nav aria-label="' + escape(project) + ' links"><a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ' +
+    '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
+    '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ' +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +
     '<a href="' + wiki + '"' + external + ' aria-label="' + escape(project) + ' GitHub Wiki (opens in a new tab)">Wiki</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);

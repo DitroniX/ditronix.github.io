@@ -228,19 +228,22 @@ async function renderProject([slug, project, family, description, repo, brochure
             error.status = response.status;
             throw error;
           }
-          return response;
+          const bytes = Buffer.from(await response.arrayBuffer());
+          const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+          if (!response.headers.get('content-type')?.startsWith('image/') && !png) {
+            const error = new Error('Response is not an image');
+            error.status = response.status;
+            throw error;
+          }
+          return bytes;
         };
-        const response = await download(url).catch((error) => {
+        const bytes = await download(url).catch((error) => {
           // Reuse the same image from the current site when its source is temporarily unavailable.
           const transient = !error.status || error.status === 408 || error.status === 429 || error.status >= 500;
-          if (!transient && url.hostname !== 'www.electricaltechnology.org') throw error;
+          const githubAttachment = url.hostname === 'github.com' && url.pathname.startsWith('/user-attachments/assets/');
+          if (!transient && !githubAttachment && url.hostname !== 'www.electricaltechnology.org') throw error;
           return download(origin + route + href).catch(() => { throw error; });
         });
-        const bytes = Buffer.from(await response.arrayBuffer());
-        const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-        if (!response.headers.get('content-type')?.startsWith('image/') && !(href.endsWith('.png') && png)) {
-          throw new Error('Response is not an image');
-        }
         await writeFile(output, bytes);
       }
     } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }

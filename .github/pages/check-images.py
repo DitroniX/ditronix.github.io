@@ -1,5 +1,6 @@
 """Check that every image referenced by generated documentation can be decoded."""
 
+from argparse import ArgumentParser
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
@@ -50,12 +51,12 @@ def decode_image(data, is_svg):
             frame.load()
 
 
-def check_image(site, url):
+def check_image(site, url, local_path):
     parsed = urlsplit(url)
     is_svg = parsed.path.lower().endswith(".svg")
     try:
-        if parsed.netloc == urlsplit(ORIGIN).netloc:
-            file = (site / unquote(parsed.path).lstrip("/")).resolve()
+        if local_path is not None:
+            file = (site / unquote(local_path)).resolve()
             if not file.is_relative_to(site):
                 raise ValueError("Image path points outside the built site")
             decode_image(file.read_bytes(), is_svg)
@@ -82,7 +83,18 @@ def check_image(site, url):
     return None
 
 
-def main(site):
+def main(site, site_url, external_prefixes):
+    base = urlsplit(site_url)
+    if not site_url.endswith("/"):
+        raise SystemExit("The site URL must end in a slash")
+
+    def local_path(url):
+        parsed = urlsplit(url)
+        if parsed.netloc == base.netloc and parsed.path.startswith(base.path):
+            if not parsed.path.startswith(tuple(external_prefixes)):
+                return parsed.path[len(base.path):]
+        return None
+
     references = defaultdict(set)
     pages = sorted(site.rglob("*.html"))
     if not pages:
@@ -93,16 +105,16 @@ def main(site):
         parser = ImageReferences()
         parser.feed(file.read_text(encoding="utf-8"))
         for reference in parser.urls:
-            url = urlsplit(urljoin(ORIGIN + "/" + quote(relative), reference))
+            url = urlsplit(urljoin(site_url + quote(relative), reference))
             references[urlunsplit(url._replace(fragment=""))].add(relative)
 
     if not references:
         raise SystemExit("No image references found in the generated documentation")
 
     urls = sorted(references)
-    local = sum(urlsplit(url).netloc == urlsplit(ORIGIN).netloc for url in urls)
+    local = sum(local_path(url) is not None for url in urls)
     with ThreadPoolExecutor(max_workers=12) as executor:
-        results = executor.map(lambda url: check_image(site, url), urls)
+        results = executor.map(lambda url: check_image(site, url, local_path(url)), urls)
         failures = [(url, error) for url, error in zip(urls, results) if error]
 
     for url, error in failures:
@@ -114,4 +126,9 @@ def main(site):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(Path(sys.argv[1]).resolve()))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path)
+    parser.add_argument("--site-url", default=ORIGIN + "/")
+    parser.add_argument("--external-prefix", action="append", default=[])
+    args = parser.parse_args()
+    raise SystemExit(main(args.site.resolve(), args.site_url, args.external_prefix))

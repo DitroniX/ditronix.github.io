@@ -257,7 +257,7 @@ function initialize() {
       link.className = repository.className;
       link.href = url;
       link.textContent = 'Brochure';
-      repository.parentElement.append(link);
+      repository.before(link);
     }
 
     const pagesByFolder = new Map();

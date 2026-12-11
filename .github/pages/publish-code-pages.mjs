@@ -82,12 +82,17 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   const routes = ['/code/'];
   const catalogue = [];
   const readmes = new Map();
-  for (const [href] of directory.matchAll(/https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+/g)) {
+  const examples = new Map();
+  for (const [, href, attributes] of directory.matchAll(/<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g)) {
     const file = new URL(href);
     const segments = file.pathname.split('/');
-    if (!readmeName.test(decodePath(segments.at(-1)))) continue;
+    const name = decodePath(segments.at(-1));
     const key = decodePath(file.pathname.slice(0, file.pathname.lastIndexOf('/')));
-    if (!readmes.has(key) || /\.md$/i.test(file.pathname)) readmes.set(key, segments.at(-1));
+    if (readmeName.test(name) && (!readmes.has(key) || /\.md$/i.test(name))) readmes.set(key, segments.at(-1));
+    if (attributes.includes(' data-code-example=""')) {
+      if (!examples.has(key)) examples.set(key, []);
+      examples.get(key).push(pageLink(href, name));
+    }
   }
 
   const jobs = [];
@@ -125,7 +130,8 @@ export async function publishCodePages({ site, groups, directory, render, live, 
       const route = folderRoute(repo, folder);
       const encoded = encodePath(folder);
       const source = github + repo + '/tree/' + encodePath(branch) + '/' + encoded;
-      const readme = readmes.get('/DitroniX/' + repo + '/blob/' + branch + '/' + folder);
+      const key = '/DitroniX/' + repo + '/blob/' + branch + '/' + folder;
+      const readme = readmes.get(key);
       const parent = path.posix.dirname(folder);
       const up = folders.has(parent) ? folderRoute(repo, parent) : repoRoute;
       routes.push(route);
@@ -137,7 +143,8 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           ? renderReadme(await loadReadme(new URL(encodePath(file), branchRoot)), branchRoot, file, folders, repo)
           : '';
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
-        await writePage(route, repo + ' · ' + folder, introductory + body + links);
+        const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
+        await writePage(route, repo + ' · ' + folder, introductory + body + links + files);
       });
     }
   }

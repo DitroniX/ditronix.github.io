@@ -47,6 +47,9 @@ export async function repositoryInventory(live) {
       + ' Wiki pages and ' + inventory.codeFolders + ' code folders.');
     return verified.html;
   } catch (error) {
+    if (process.env.GITHUB_ACTIONS === 'true') {
+      console.warn('::warning title=Code inventory not refreshed::The build used the last verified inventory. New files will appear after the next successful scan.');
+    }
     console.warn('GitHub inventory refresh failed. Keeping the last verified inventory: ' + error.message);
     return previous.html;
   }

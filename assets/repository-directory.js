@@ -80,17 +80,20 @@ function initialize() {
     }
     for (const link of project.querySelectorAll('li > a:not([data-pdf])')) {
       const url = new URL(link.href);
-      const type = url.pathname.includes('/blob/') ? 'Repository document' : 'Wiki page';
+      const type = link.hasAttribute('data-code-example') ? 'Code example'
+        : url.pathname.includes('/blob/') ? 'Repository document' : 'Wiki page';
       const path = decodeURIComponent(url.pathname).split('/').slice(3).join(' ');
-      const codeDocs = /\/readme(?:\.(?:md|markdown|txt))?$/i.test(url.pathname)
+      const codeDocs = type === 'Code example' || /\/readme(?:\.(?:md|markdown|txt))?$/i.test(url.pathname)
         ? webCodeLinks.get(decodeURIComponent(url.pathname.slice(0, url.pathname.lastIndexOf('/')))) : undefined;
       documents.push({ link, name, project, type, codeDocs, text: normalize(link.textContent + ' ' + name + ' ' + path) });
     }
   }
 
   const wikiTotal = documents.filter((item) => item.type === 'Wiki page').length;
-  const libraryTotal = entries.length + ' repositories · ' + (documents.length - wikiTotal)
-    + ' documents · ' + pdfs.size + ' PDF · ' + wikiTotal + ' wiki pages · ' + codeFolders.length + ' code folders';
+  const exampleTotal = documents.filter((item) => item.type === 'Code example').length;
+  const libraryTotal = entries.length + ' repositories · ' + (documents.length - wikiTotal - exampleTotal)
+    + ' documents · ' + pdfs.size + ' PDF · ' + wikiTotal + ' wiki pages · ' + codeFolders.length
+    + ' code folders · ' + exampleTotal + ' code examples';
   function update() {
     const terms = normalize(input.value).split(' ').filter((term) => term && term !== 'and' && term !== 'or');
     const projectNames = new Set(entries.map(({ title }) => title.split(' ')[0]));
@@ -212,9 +215,11 @@ function initialize() {
     const pdfCount = terms.length ? matches.length : pdfs.size; summary.push(pdfCount + (pdfCount === 1 ? ' PDF' : ' PDFs'));
     if (matchingDocuments.length) {
       const wikiCount = matchingDocuments.filter((item) => item.type === 'Wiki page').length;
-      const textCount = matchingDocuments.length - wikiCount;
+      const exampleCount = matchingDocuments.filter((item) => item.type === 'Code example').length;
+      const textCount = matchingDocuments.length - wikiCount - exampleCount;
       if (textCount) summary.push(textCount + (textCount === 1 ? ' document' : ' documents'));
       if (wikiCount) summary.push(wikiCount + (wikiCount === 1 ? ' wiki page' : ' wiki pages'));
+      if (exampleCount) summary.push(exampleCount + (exampleCount === 1 ? ' code example' : ' code examples'));
     }
     const folderCount = matchingFolders.length;
     if (folderCount) summary.push(folderCount + (folderCount === 1 ? ' code folder' : ' code folders'));

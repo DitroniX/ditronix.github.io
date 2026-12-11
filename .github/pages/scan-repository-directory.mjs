@@ -9,6 +9,8 @@ const owner = 'DitroniX';
 const github = `https://github.com/${owner}`;
 const ignored = /(?:^|\/)(?:\.[^/]+|node_modules|__pycache__|dist|build|vendor)(?:\/|$)/i;
 const textDocument = /\.(?:md|markdown|mdx|rst|adoc|asciidoc|html?|textile|mediawiki|org|creole|rdoc|txt)$/i;
+const codeSource = /\.(?:ino|pde|c|cc|cpp|h|hpp|py|ulp|asm|bas|lua|js|mjs|ts|java|kt|sh|ps1|yaml|yml)$/i;
+const conventionalCodeRoot = /^(?:code|examples|arduino(?:ide)?|platformio|freertos|firmware|sdk|src)$/i;
 const codeRoots = { Eagle: ['Files/User Language Programs (ulp)'], 'Home-Assistant-Dev': ['components', 'YAML Examples'] };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const encodePath = (value) => value.split('/').map((part) => encodeURIComponent(part)
@@ -75,7 +77,9 @@ async function inventory(repo, dir, baseline) {
   const { name, default_branch: branch } = repo;
   if (!/^[a-zA-Z0-9_.-]+$/.test(name) || ['.', '..'].includes(name) || !branch) throw new Error(`Invalid repository metadata for ${name}.`);
   const tree = await readTree(dir, name, `refs/heads/${branch}`);
-  const roots = codeRoots[name] ?? ['Code'];
+  const roots = [...(codeRoots[name] ?? []), ...tree.filter((file) =>
+    file.type === 'tree' && conventionalCodeRoot.test(file.path)).map(({ path }) => path)];
+  const inCode = (file) => roots.some((root) => file.path === root || file.path.startsWith(root + '/'));
   // Keep Android module links and release docs, but omit their internal source sets.
   const androidSourceRoots = tree
     .filter((file) => file.type === 'blob' && /(?:^|\/)src\/main\/AndroidManifest\.xml$/.test(file.path))
@@ -83,9 +87,9 @@ async function inventory(repo, dir, baseline) {
   const isIndexable = (file) => !ignored.test(file.path)
     && !androidSourceRoots.some((root) => file.path === root || file.path.startsWith(root + '/'));
   const paths = tree.filter((file) => file.type === 'tree' && isIndexable(file)
-    && roots.some((root) => file.path === root || file.path.startsWith(`${root}/`))).map((file) => file.path);
+    && inCode(file)).map((file) => file.path);
   const docs = tree.filter((file) => file.type === 'blob' && isIndexable(file)
-    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path))
+    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path) || (inCode(file) && codeSource.test(file.path)))
     && !/(?:^|\/)(?:CMakeLists|requirements)\.txt$/i.test(file.path));
   let wiki = [];
   let wikiUnavailable = false;
@@ -105,6 +109,7 @@ async function inventory(repo, dir, baseline) {
   const links = new Set(paths.map((folder) => `${base}/tree/${branchUrl}/${encodePath(folder)}`));
   for (const file of docs) {
     file.url = `${base}/blob/${branchUrl}/${encodePath(file.path)}`;
+    file.codeExample = inCode(file) && codeSource.test(file.path);
     links.add(file.url);
   }
   for (const file of wiki) {
@@ -131,7 +136,11 @@ function renderDocuments(files) {
   }
   function rows(node) {
     const folders = [...node.folders].map(([name, folder]) => `<li><details><summary><strong>${escape(name)}</strong> (<strong>${folder.count}</strong>)</summary><ul class="ditronix-doc-branch">${rows(folder)}</ul></details></li>`);
-    const files = node.files.map((file) => `<li>${link(file.url, file.name, /\.pdf$/i.test(file.path) ? ` data-pdf="${escape(file.hash)}"` : '')}</li>`);
+    const files = node.files.map((file) => {
+      const attributes = file.codeExample ? ' data-code-example=""'
+        : /\.pdf$/i.test(file.path) ? ` data-pdf="${escape(file.hash)}"` : '';
+      return `<li>${link(file.url, file.name, attributes)}</li>`;
+    });
     return [...folders, ...files].join('\n');
   }
   return rows(group);
@@ -147,7 +156,7 @@ function renderCard(repo) {
 <div style="padding-inline-start: 1em; overflow-wrap: anywhere;">
 <div style="display:flex;flex-wrap:wrap;gap:.4em .6em;margin-block:.35em .75em;">${buttons.join(' ')}</div>
 <div class="ditronix-doc-details">
-<details><summary>Repository documents (<strong>${repo.docs.length}</strong>)</summary><ul class="ditronix-doc-branch">${renderDocuments(repo.docs)}</ul></details>
+<details><summary>Repository documents and code (<strong>${repo.docs.length}</strong>)</summary><ul class="ditronix-doc-branch">${renderDocuments(repo.docs)}</ul></details>
 <details><summary style="cursor: pointer;">Wiki pages (<strong>${repo.wiki.length}</strong>)</summary><ul class="ditronix-doc-wiki-links">${wikiRows}</ul></details>
 </div>
 </div>

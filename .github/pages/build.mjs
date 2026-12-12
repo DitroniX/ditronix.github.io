@@ -368,7 +368,7 @@ if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
 const versionedAssets = await Promise.all([
   'ditronix-footer.js', 'product-brochure-theme.css', 'ditronix-theme.css',
-  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css',
+  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'document-share.css', 'document-share.js',
 ].map(async (file) => {
   const version = createHash('sha256').update(await readFile(path.join('assets', file))).digest('hex').slice(0, 12);
   return ['/assets/' + file, version];
@@ -379,9 +379,18 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
   const url = new URL(file.split(path.sep).join('/'), origin);
   const filename = path.join(site, file);
   const original = await readFile(filename, 'utf8');
-  let html = original;
+  let html = original.replace(/<ditronix-theme\b[^>]*><\/ditronix-theme>/i, (theme) =>
+    '<div class="document-share-tools"><button class="document-share" type="button" data-document-share>' +
+    '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+    '<path d="m8.6 13.5 6.8 4m0-11-6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/>' +
+    '<circle cx="18" cy="19" r="3"/></svg>Share</button>' +
+    '<span role="status" data-document-share-status></span>' + theme + '</div>');
+  if (html !== original) {
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/document-share.css">' +
+      '<script src="/assets/document-share.js" defer></script></head>');
+  }
   for (const [asset, version] of versionedAssets) {
-    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css))(?:\?[^"]*)?(?=")/g,
+    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
   if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {

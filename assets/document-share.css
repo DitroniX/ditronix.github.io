@@ -1,0 +1,34 @@
+.document-tools { flex-wrap: wrap; }
+
+.document-share-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+.document-share {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .35rem .65rem;
+  border: 1px solid #9c8db9;
+  border-radius: .4rem;
+  background: var(--ditronix-button-background, #39274e);
+  color: #fff;
+  font: 600 .875rem/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.document-share:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+[data-document-share-status]:empty { position: absolute; }
+[data-document-share-status] { font-size: .8rem; }
+
+@media print {
+  .document-share-tools { display: none; }
+}

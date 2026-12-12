@@ -27,7 +27,14 @@ jobs:
           python-version: '3.12'
       - run: >-
           python -m pip install --only-binary=:all: pymupdf==1.26.7 Pillow==12.1.1
-      - run: python .github/pages/optimize-assets.py site
+      - name: Restore optimized documentation assets
+        uses: actions/cache@v4
+        with:
+          path: .pages-asset-cache
+          key: pages-assets-${{ runner.os }}-${{ hashFiles('.github/pages/optimize-assets.py', '.github/workflows/publish-documentation.yml') }}-${{ hashFiles('site/projects/**/*.pdf', 'site/projects/**/*.png', 'site/projects/**/*.jpg', 'site/projects/**/*.jpeg') }}
+          restore-keys: |
+            pages-assets-${{ runner.os }}-${{ hashFiles('.github/pages/optimize-assets.py', '.github/workflows/publish-documentation.yml') }}-
+      - run: python .github/pages/optimize-assets.py site .pages-asset-cache
       - name: Validate documentation images
         run: >-
           python .github/pages/check-images.py site

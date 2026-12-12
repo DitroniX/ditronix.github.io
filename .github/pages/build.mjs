@@ -98,7 +98,12 @@ async function renderProject([slug, project, family, description, repo, brochure
   const pages = new Map(entries.filter((entry) => entry.isFile() && /^[^_].*\.md$/i.test(entry.name))
     .map((entry) => {
       const name = entry.name.slice(0, -3);
-      return [name, { href: name === 'Home' ? './' : encodeURIComponent(name.replace(/[<>:"/\\|?*]/g, '')) + '.html', file: entry.name }];
+      const stem = name.replace(/[<>:"/\\|?*]/g, '');
+      return [name, {
+        href: name === 'Home' ? './' : encodeURIComponent(stem),
+        outputFile: name === 'Home' ? 'index.html' : stem + '.html',
+        file: entry.name,
+      }];
     }).sort(([a], [b]) => a.localeCompare(b, 'en-GB')));
   if (!pages.has('Home')) throw new Error(project + ' Wiki has no Home.md');
   const lookup = new Map([...pages].map(([name, page]) => [pageKey(name), page]));
@@ -125,7 +130,7 @@ async function renderProject([slug, project, family, description, repo, brochure
     const relative = href.startsWith(wiki + '/') ? href.slice(wiki.length + 1) : href;
     if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(relative)) return href;
     const [name, ...anchor] = relative.split('#');
-    const match = lookup.get(pageKey(decode(name).replace(/^\.\//, '').replace(/\.md$/i, '')));
+    const match = lookup.get(pageKey(decode(name).replace(/^\.\//, '').replace(/\.(?:md|html)$/i, '')));
     return match ? match.href + (anchor.length ? '#' + anchor.join('#') : '') : href;
   }
 
@@ -209,7 +214,7 @@ async function renderProject([slug, project, family, description, repo, brochure
       '<footer class="document-source-footer">' + projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
       '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p></footer>';
     renderedPages.push({
-      filename: path.join(destination, name === 'Home' ? 'index.html' : decode(page.href)),
+      filename: path.join(destination, page.outputFile),
       html: shell(title, url, project, wiki, logos, navigation, article),
     });
     index.push({ title: name === 'Home' ? project + ' documentation' : title, url: origin + url,

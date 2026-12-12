@@ -327,9 +327,38 @@ const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
 const projectNames = new Map(publishedProjects.map(({ repo, project }) => [repo, project]));
 codeProjectRoutes.set(wrenRepo, '/' + wrenRepo + '/documentation.html');
 projectNames.set(wrenRepo, 'WREN C5');
+const referenceTypes = [
+  [/-CT-Clamps$/i, () => 'CT clamps'],
+  [/-Rogowski-Coils$/i, () => 'Rogowski coils'],
+  [/^ATM90E3[26][A-Z]*-firmware-example-values$/i, (name) => name.split('-')[0] + ' firmware example values'],
+  [/^ATM90E3[26][A-Z]*(?:-ATM90E3[26][A-Z]*)?-Registers$/i, (name) =>
+    name.replace(/-Registers$/i, '').replaceAll('-', ' / ') + ' register reference'],
+];
+const referencesByProject = new Map();
+for (const { project, route, pages } of publishedProjects) {
+  if (!pages) continue;
+  const links = referenceTypes.flatMap(([pattern, label]) => [...pages]
+    .filter(([name]) => pattern.test(name))
+    .map(([name, href]) => ({ label: label(name), href: route + href })));
+  if (links.some(({ label }) => label === 'CT clamps') && links.some(({ label }) => label === 'Rogowski coils')) {
+    referencesByProject.set(route, { project, links });
+  }
+}
+const pihat = referencesByProject.get('/projects/ipem-pihat/');
+const sharedE36Registers = referencesByProject.get('/projects/ipem-s3-ai/')?.links.find(({ label }) =>
+  label === 'ATM90E36A register reference');
+if (pihat && sharedE36Registers && !pihat.links.some(({ label }) => label.endsWith('register reference'))) {
+  pihat.links.push(sharedE36Registers);
+}
+const firmwareBoards = new Map([
+  ['/projects/flex/', ['/projects/epem/']],
+  ['/projects/flix/', ['/projects/ipem-six/', '/projects/ipem-plus/', '/projects/ipem-nb-iot/', '/projects/ipem-pihat/']],
+]);
+const referenceGuides = new Map([...codeProjectRoutes].map(([repo, route]) => [repo,
+  (firmwareBoards.get(route) ?? [route]).map((board) => referencesByProject.get(board)).filter(Boolean)]));
 const { routes: codeRoutes, publishedReadmes, publishedExamples } = await publishCodePages({
   site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
-  projectNames,
+  projectNames, referenceGuides,
 });
 sitemap.push(...codeRoutes);
 sitemapGroups.push('<section><h2><a href="/code/">Code documentation</a></h2></section>');

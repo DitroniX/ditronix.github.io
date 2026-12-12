@@ -119,7 +119,7 @@ function resourceSections(kind, documents) {
     section('Other certification PDFs', other) + section('Other documents', documents.filter((file) => !pdfs.includes(file)));
 }
 
-export async function publishCodePages({ site, groups, directory, render, live, projectRoutes, projectNames = new Map() }) {
+export async function publishCodePages({ site, groups, directory, render, live, projectRoutes, projectNames = new Map(), referenceGuides = new Map() }) {
   const routes = ['/code/'];
   const catalogue = [];
   const publishedReadmes = new Map();
@@ -215,6 +215,13 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     const aqil = docs === '/projects/aqil/';
     const project = projectNames.get(repo) ?? (aqil ? 'AQIL' : repo);
     const projectResources = resources.get(repo) ?? new Map();
+    const references = referenceGuides.get(repo) ?? [];
+    const referenceList = ({ links }) => list(links.map(({ href, label }) => pageLink(href, label)));
+    const referenceNavigation = references.length
+      ? '<section aria-label="Reference documents"><hr><p><strong>Reference documents</strong></p>' +
+        (references.length === 1 ? referenceList(references[0]) : references.map((board) =>
+          '<details><summary>' + escape(board.project) + '</summary>' + referenceList(board) + '</details>').join('')) +
+        '</section>' : '';
     const folders = new Set([...paths, ...projectResources.keys()].filter(validFolder));
     if (!folders.size) continue;
     const platformio = new Map([...folders].filter((folder) =>
@@ -244,7 +251,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         return '<li><details' + (open ? ' open' : '') + '><summary>' + link + '</summary>' + tree(folder) + '</details></li>';
       }).join('') + '</ul>';
       return '<nav aria-label="' + escape(project + ' folders') + '"><p><strong>' + folderLink('', indexLabel) +
-        '</strong></p>' + tree('') + '</nav>';
+        '</strong></p>' + tree('') + '</nav>' + referenceNavigation;
     };
     routes.push(repoRoute);
     catalogue.push(pageLink(repoRoute, repo));
@@ -314,7 +321,8 @@ export async function publishCodePages({ site, groups, directory, render, live, 
             const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             bytes = new Uint8Array(await response.arrayBuffer());
-            if (!bytes.length || bytes.length > 1_000_000) throw new Error('Unexpected source file size');
+            if (bytes.length > 1_000_000) throw new Error('Unexpected source file size');
+            if (!bytes.length) displayNote = '<p>This source file is empty.</p>';
             const decoded = new TextDecoder('utf-8').decode(bytes);
             const unreadable = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufffd]/g;
             const count = [...decoded.matchAll(unreadable)].length;

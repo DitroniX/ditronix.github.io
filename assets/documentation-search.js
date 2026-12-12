@@ -28,7 +28,7 @@ async function showLibraryCounts() {
     [endpoints.length, 'project', 'projects'],
     [documentationPages, 'documentation page', 'documentation pages'],
     [brochures, 'brochure', 'brochures'],
-    ...(repositoryPdfs === undefined ? [] : [[Number(repositoryPdfs), 'repository PDF', 'repository PDFs']]),
+    ...(repositoryPdfs === undefined ? [] : [[Number(repositoryPdfs), 'PDF document', 'PDF documents']]),
     ...(wikiPages === undefined ? [] : [[Number(wikiPages), 'wiki page', 'wiki pages']]),
     ...(codeFolders === undefined ? [] : [[Number(codeFolders), 'code folder', 'code folders']]),
     ...(codeExamples === undefined ? [] : [[Number(codeExamples), 'code example', 'code examples']]),

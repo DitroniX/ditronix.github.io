@@ -114,7 +114,7 @@ function initialize() {
       publishedCounts.documentationPages + (publishedCounts.documentationPages === 1 ? ' documentation page' : ' documentation pages'),
       publishedCounts.brochures + (publishedCounts.brochures === 1 ? ' brochure' : ' brochures'),
     ] : []),
-    pdfs.size + (pdfs.size === 1 ? ' repository PDF' : ' repository PDFs'),
+    pdfs.size + (pdfs.size === 1 ? ' PDF document' : ' PDF documents'),
     wikiTotal + ' wiki pages',
     codeFolders.length + ' code folders',
     exampleTotal + ' code examples',

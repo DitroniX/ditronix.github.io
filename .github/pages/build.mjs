@@ -325,6 +325,7 @@ const codeProjectRoutes = new Map(publishedProjects.map(({ repo, route, brochure
   [repo, brochureOnly ? brochure : route]));
 const { routes: codeRoutes, publishedReadmes } = await publishCodePages({
   site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
+  projectNames: new Map(publishedProjects.map(({ repo, project }) => [repo, project])),
 });
 sitemap.push(...codeRoutes);
 sitemapGroups.push('<section><h2><a href="/code/">Code documentation</a></h2></section>');

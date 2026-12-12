@@ -9,6 +9,12 @@ const owner = 'DitroniX';
 const github = `https://github.com/${owner}`;
 const ignored = /(?:^|\/)(?:\.[^/]+|node_modules|__pycache__|dist|build|vendor)(?:\/|$)/i;
 const textDocument = /\.(?:md|markdown|mdx|rst|adoc|asciidoc|html?|textile|mediawiki|org|creole|rdoc|txt)$/i;
+const graphic = /\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?)$/i;
+export function resourceKind(folder) {
+  if (/^certification(?: documents)?$/i.test(folder)) return 'certification';
+  if (/^data[ -]?sheets?(?: and information)?$/i.test(folder)) return 'datasheets';
+  return null;
+}
 const codeSource = /\.(?:ino|pde|c|cc|cpp|h|hpp|py|ulp|asm|bas|lua|js|mjs|ts|java|kt|sh|ps1|yaml|yml)$/i;
 const conventionalCodeRoot = /^(?:code|examples|arduino(?:ide)?|platformio|freertos|firmware|sdk|src)$/i;
 const codeRoots = { Eagle: ['Files/User Language Programs (ulp)'], 'Home-Assistant-Dev': ['components', 'YAML Examples'] };
@@ -89,7 +95,8 @@ async function inventory(repo, dir, baseline) {
   const paths = tree.filter((file) => file.type === 'tree' && isIndexable(file)
     && inCode(file)).map((file) => file.path);
   const docs = tree.filter((file) => file.type === 'blob' && isIndexable(file)
-    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path) || (inCode(file) && codeSource.test(file.path)))
+    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path) || (inCode(file) && codeSource.test(file.path))
+      || (file.path.includes('/') && resourceKind(file.path.split('/')[0]) === 'datasheets' && graphic.test(file.path)))
     && !/(?:^|\/)(?:CMakeLists|requirements)\.txt$/i.test(file.path));
   let wiki = [];
   let wikiUnavailable = false;

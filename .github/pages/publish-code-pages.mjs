@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Marked } from 'marked';
+import { resourceKind } from './scan-repository-directory.mjs';
 
 const github = 'https://github.com/DitroniX/';
 const raw = 'https://raw.githubusercontent.com/DitroniX/';
@@ -96,18 +97,55 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
   return parser.parse(markdown);
 }
 
-export async function publishCodePages({ site, groups, directory, render, live, projectRoutes }) {
+function resourceSections(kind, documents) {
+  const section = (label, files) => files.length
+    ? '<h2>' + escape(label) + '</h2>' + list(files.map(({ href, name }) => pageLink(href, name))) : '';
+  const pdfs = documents.filter(({ name }) => /\.pdf$/i.test(name));
+  if (kind === 'datasheets') {
+    const graphics = documents.filter(({ name }) => /\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?)$/i.test(name));
+    const other = documents.filter((document) => !pdfs.includes(document) && !graphics.includes(document));
+    return section('PDF documents', pdfs) + section('Graphics', graphics) + section('Other documents', other);
+  }
+  const groups = [
+    ['Europe (CE)', /\b(?:CE|RED|EU DoC)\b/i],
+    ['United States (FCC)', /\bFCC\b/i],
+    ['Canada (IC / ISED)', /\b(?:ISED|IC ID|IC Certification|IC RF|IC Report)\b|(?:-|_| )IC\.pdf$/i],
+  ];
+  const other = pdfs.filter(({ name }) => !groups.some(([, pattern]) => pattern.test(name)));
+  return '<p>See each document for the equipment and scope it covers.</p>' +
+    groups.map(([label, pattern]) => section(label, pdfs.filter(({ name }) => pattern.test(name)))).join('') +
+    section('Other certification PDFs', other) + section('Other documents', documents.filter((file) => !pdfs.includes(file)));
+}
+
+export async function publishCodePages({ site, groups, directory, render, live, projectRoutes, projectNames = new Map() }) {
   const routes = ['/code/'];
   const catalogue = [];
   const publishedReadmes = new Map();
   const readmes = new Map();
   const examples = new Map();
+  const resources = new Map();
+  const projects = new Map(groups.map((group) => [group.repo, group]));
   for (const [, href, attributes] of directory.matchAll(/<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g)) {
     const file = new URL(href);
     const segments = file.pathname.split('/');
     const name = decodePath(segments.at(-1));
     const key = decodePath(file.pathname.slice(0, file.pathname.lastIndexOf('/')));
     if (readmeName.test(name) && (!readmes.has(key) || /\.md$/i.test(name))) readmes.set(key, segments.at(-1));
+    const repo = segments[2];
+    const group = projects.get(repo);
+    const decoded = segments.map(decodePath);
+    const branchStart = 4;
+    const rootIndex = group ? branchStart + group.branch.split('/').length
+      : decoded.findIndex((part, index) => index > branchStart && index < decoded.length - 1 && resourceKind(part));
+    const root = decoded[rootIndex];
+    if (root && rootIndex < decoded.length - 1 && resourceKind(root)) {
+      const branch = decoded.slice(branchStart, rootIndex).join('/');
+      if (!group) projects.set(repo, { repo, branch, paths: [] });
+      if (!resources.has(repo)) resources.set(repo, new Map());
+      const folders = resources.get(repo);
+      if (!folders.has(root)) folders.set(root, []);
+      if (!readmeName.test(name)) folders.get(root).push({ href, name });
+    }
     if (attributes.includes(' data-code-example=""')) {
       if (!examples.has(key)) examples.set(key, []);
       examples.get(key).push(pageLink(href, name));
@@ -144,17 +182,15 @@ export async function publishCodePages({ site, groups, directory, render, live, 
       .replace('>GitHub Wiki</a>', '>Files and Code Folders</a>'));
   };
 
-  for (const { repo, branch, paths } of groups) {
+  for (const { repo, branch, paths } of projects.values()) {
     const docs = projectRoutes.get(repo);
     const aqil = docs === '/projects/aqil/';
-    const folders = new Set(paths.filter(validFolder));
-    if (aqil) {
-      folders.add('Certification');
-      folders.add('Datasheets and Information');
-    }
+    const project = projectNames.get(repo) ?? (aqil ? 'AQIL' : repo);
+    const projectResources = resources.get(repo) ?? new Map();
+    const folders = new Set([...paths, ...projectResources.keys()].filter(validFolder));
     if (!folders.size) continue;
     const repoRoute = folderRoute(repo);
-    const repoTitle = aqil ? 'AQIL code index' : repo + ' code examples';
+    const indexLabel = project + (paths.length ? ' code index' : ' document index');
     const children = new Map();
     for (const folder of folders) {
       const parent = path.posix.dirname(folder);
@@ -173,14 +209,14 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const open = !parent || current === folder || current.startsWith(folder + '/');
         return '<li><details' + (open ? ' open' : '') + '><summary>' + link + '</summary>' + tree(folder) + '</details></li>';
       }).join('') + '</ul>';
-      return '<nav aria-label="AQIL code folders"><p><strong>' + folderLink('', 'AQIL code index') +
+      return '<nav aria-label="' + escape(project + ' folders') + '"><p><strong>' + folderLink('', indexLabel) +
         '</strong></p>' + tree('') + '</nav>';
     };
     routes.push(repoRoute);
     catalogue.push(pageLink(repoRoute, repo));
-    jobs.push(() => writePage(repoRoute, repoTitle,
+    jobs.push(() => writePage(repoRoute, indexLabel,
       '<p>' + pageLink(github + repo, 'GitHub repository') + (docs ? ' · ' + pageLink(docs, 'Project documentation') : '') + '</p>' +
-      folderLinks(''), aqil ? codeSidebar() : undefined));
+      folderLinks(''), codeSidebar()));
     if (aqil) {
       const rootReadme = readmes.get('/DitroniX/' + repo + '/blob/' + branch);
       if (rootReadme) jobs.push(async () => {
@@ -201,18 +237,19 @@ export async function publishCodePages({ site, groups, directory, render, live, 
       const source = github + repo + '/tree/' + encodePath(branch) + '/' + encoded;
       const key = '/DitroniX/' + repo + '/blob/' + branch + '/' + folder;
       const readme = readmes.get(key);
-      const parent = path.posix.dirname(folder);
-      const up = folders.has(parent) ? folderRoute(repo, parent) : repoRoute;
       routes.push(route);
       jobs.push(async () => {
         const file = readme && folder + '/' + decodeURIComponent(readme);
-        const introductory = '<p>' + (aqil ? '' : pageLink(up, 'Parent code index') + ' · ') + pageLink(source, 'Browse source on GitHub')
+        const introductory = '<p>' + pageLink(source, 'Browse source on GitHub')
           + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
         const body = await renderPublishedReadme(repo, branch, folders, file, route);
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
         const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
-        const title = (aqil ? 'AQIL' : repo) + ' · ' + folder;
-        await writePage(route, title, introductory + body + links + files, aqil ? codeSidebar(folder) : undefined);
+        const documents = projectResources.get(folder);
+        const index = documents && (!aqil || !body.trim()) ? resourceSections(resourceKind(folder), documents) : '';
+        const footer = documents && !body.includes('STEM technology for the community')
+          ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
+        await writePage(route, project + ' · ' + folder, introductory + body + index + links + files + footer, codeSidebar(folder));
       });
     }
   }

@@ -168,7 +168,8 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     const body = renderReadme(markdown, branchRoot, file, folders, repo);
     if (body.trim()) {
       const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16000);
-      publishedReadmes.set(decodePath(source.pathname), { route, text });
+      const resourceGuide = markdown.includes('<!-- ditronix-resource-guide -->');
+      publishedReadmes.set(decodePath(source.pathname), { route, text, resourceGuide });
     }
     return body;
   };
@@ -246,7 +247,9 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
         const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
         const documents = projectResources.get(folder);
-        const index = documents && (!aqil || !body.trim()) ? resourceSections(resourceKind(folder), documents) : '';
+        const sourceKey = file && '/DitroniX/' + repo + '/blob/' + branch + '/' + file;
+        const hasSourceIndex = publishedReadmes.get(sourceKey)?.resourceGuide || (aqil && body.trim());
+        const index = documents && !hasSourceIndex ? resourceSections(resourceKind(folder), documents) : '';
         const footer = documents && !body.includes('STEM technology for the community')
           ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
         await writePage(route, project + ' · ' + folder, introductory + body + index + links + files + footer, codeSidebar(folder));

@@ -127,6 +127,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   const readmes = new Map();
   const examples = new Map();
   const resources = new Map();
+  const releaseFiles = new Map();
   const projects = new Map(groups.map((group) => [group.repo, group]));
   for (const [, href, attributes] of directory.matchAll(/<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g)) {
     const file = new URL(href);
@@ -148,6 +149,10 @@ export async function publishCodePages({ site, groups, directory, render, live, 
       const folders = resources.get(repo);
       if (!folders.has(root)) folders.set(root, []);
       if (!readmeName.test(name)) folders.get(root).push({ href, name });
+    }
+    if (attributes.includes(' data-code-resource=""')) {
+      if (!releaseFiles.has(key)) releaseFiles.set(key, []);
+      releaseFiles.get(key).push({ href, name });
     }
     if (attributes.includes(' data-code-example=""')) {
       if (!examples.has(key)) examples.set(key, []);
@@ -303,7 +308,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const archive = folder === projectFolder && platformioProject?.archive
           ? '<p><a class="code-download" href="' + escape(platformioProject.archive) + '" download>Download PlatformIO project (ZIP)</a></p>' : '';
         const fileLinks = [];
-        let inlineSketch = '';
+        let inlineExample = '';
         for (const example of exampleFiles) {
           const { href, name } = example;
           const fallback = () => fileLinks.push(sourceLink(href, name));
@@ -347,12 +352,14 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           const downloadLabel = arduino ? 'Download .ino' : 'Download ' + name;
           const actions = '<a class="code-download" href="' + escape(download) + '" download="' + escape(name) + '">' +
             escape(downloadLabel) + '</a>' + sourceLink(href, 'View on GitHub');
-          const code = displayNote + '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>';
+          const code = displayNote + (/\.md$/i.test(name)
+            ? renderReadme(sketch, raw + repo + '/' + encodePath(revision) + '/', folder + '/' + name, folders, repo)
+            : '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>');
           await writePage(preview, name,
             overview + '<div class="code-actions">' + actions + pageLink(route, 'Back to example folder') + '</div>' +
             code, codeSidebar(folder));
-          if (arduino && exampleFiles.length === 1) {
-            inlineSketch = '<section><h2>' + escape(name) + '</h2><div class="code-actions">' + actions + '</div>' + code + '</section>';
+          if (exampleFiles.length === 1) {
+            inlineExample = '<section><h2>' + escape(name) + '</h2><div class="code-actions">' + actions + '</div>' + code + '</section>';
           } else {
             fileLinks.push(pageLink(preview, name));
           }
@@ -360,13 +367,20 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           publishedExamples.set(decodePath(new URL(href).pathname), preview);
         }
         const files = fileLinks.length ? '<h2>Example files</h2>' + list(fileLinks) : '';
+        const resourcesHere = releaseFiles.get(key) ?? [];
+        const resourceLinks = (label, entries) => entries.length
+          ? '<h2>' + label + '</h2>' + list(entries.map(({ href, name }) => sourceLink(href, name))) : '';
+        const resourceDocs = resourcesHere.filter(({ name }) => /\.(?:pdf|docx)$/i.test(name));
+        const binaries = resourcesHere.filter((entry) => !resourceDocs.includes(entry));
+        const releaseLabel = folder.split('/').includes('Archive') ? 'Archived release files' : 'Release files';
+        const release = resourceLinks('Documents', resourceDocs) + resourceLinks(releaseLabel, binaries);
         const documents = projectResources.get(folder);
         const sourceKey = file && '/DitroniX/' + repo + '/blob/' + branch + '/' + file;
         const hasSourceIndex = publishedReadmes.get(sourceKey)?.resourceGuide || (aqil && body.trim());
         const index = documents && !hasSourceIndex ? resourceSections(resourceKind(folder), documents) : '';
         const footer = documents && !body.includes('STEM technology for the community')
           ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
-        await writePage(route, project + ' · ' + folder, overview + archive + introductory + inlineSketch + body + index + links + files + footer, codeSidebar(folder));
+        await writePage(route, project + ' · ' + folder, overview + archive + introductory + inlineExample + body + index + links + files + release + footer, codeSidebar(folder));
       });
     }
   }

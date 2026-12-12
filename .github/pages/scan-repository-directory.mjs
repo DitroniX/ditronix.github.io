@@ -16,6 +16,9 @@ export function resourceKind(folder) {
   return null;
 }
 const codeSource = /\.(?:ino|pde|c|cc|cpp|cxx|h|hh|hpp|hxx|inc|ipp|tpp|py|ulp|asm|s|ld|bas|lua|js|mjs|ts|java|kt|sh|ps1|yaml|yml|ini|toml|json)$/i;
+const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
+const wrenResource = /^Code\/WREN C5 (?:BLE Demo|Home)\/.+\.(?:apk|msi|exe|dll|bin|zip|pdf|docx)$/i;
+const wrenGuide = /^Code\/WREN C5 (?:BLE Demo|Home)\/Documents\/(?!readme\.)[^/]+\.md$/i;
 const conventionalCodeRoot = /^(?:code|examples|arduino(?:ide)?|platformio|freertos|firmware|sdk|src)$/i;
 const codeRoots = { Eagle: ['Files/User Language Programs (ulp)'], 'Home-Assistant-Dev': ['components', 'YAML Examples'] };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -94,8 +97,10 @@ async function inventory(repo, dir, baseline) {
     && !androidSourceRoots.some((root) => file.path === root || file.path.startsWith(root + '/'));
   const paths = tree.filter((file) => file.type === 'tree' && isIndexable(file)
     && inCode(file)).map((file) => file.path);
+  const isWrenResource = (file) => name === wrenRepo && wrenResource.test(file.path);
+  const isWrenGuide = (file) => name === wrenRepo && wrenGuide.test(file.path);
   const docs = tree.filter((file) => file.type === 'blob' && isIndexable(file)
-    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path) || (inCode(file) && codeSource.test(file.path))
+    && (textDocument.test(file.path) || /(?:\.pdf|\/readme)$/i.test(file.path) || isWrenResource(file) || (inCode(file) && codeSource.test(file.path))
       || (file.path.includes('/') && resourceKind(file.path.split('/')[0]) === 'datasheets' && graphic.test(file.path)))
     && !/(?:^|\/)(?:CMakeLists|requirements)\.txt$/i.test(file.path));
   let wiki = [];
@@ -116,7 +121,8 @@ async function inventory(repo, dir, baseline) {
   const links = new Set(paths.map((folder) => `${base}/tree/${branchUrl}/${encodePath(folder)}`));
   for (const file of docs) {
     file.url = `${base}/blob/${branchUrl}/${encodePath(file.path)}`;
-    file.codeExample = inCode(file) && codeSource.test(file.path);
+    file.codeExample = inCode(file) && (codeSource.test(file.path) || isWrenGuide(file));
+    file.codeResource = isWrenResource(file);
     links.add(file.url);
   }
   for (const file of wiki) {
@@ -146,7 +152,7 @@ function renderDocuments(files) {
     const files = node.files.map((file) => {
       const attributes = file.codeExample ? ' data-code-example=""'
         : /\.pdf$/i.test(file.path) ? ` data-pdf="${escape(file.hash)}"` : '';
-      return `<li>${link(file.url, file.name, attributes)}</li>`;
+      return `<li>${link(file.url, file.name, attributes + (file.codeResource ? ' data-code-resource=""' : ''))}</li>`;
     });
     return [...folders, ...files].join('\n');
   }

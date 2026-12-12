@@ -24,6 +24,13 @@ html[data-theme="dark"] #repository-directory {
 @media (max-width: 36rem) {
   .ditronix-doc-filter__search { flex-basis: 100%; }
   .repository-directory-artwork { width: min(70%, 16rem); margin-inline: auto; }
+  #repository-directory .ditronix-doc-project .ditronix-support-contact {
+    box-sizing: border-box;
+    min-height: 2rem;
+    padding: .25rem .35rem;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
 }
 #repository-directory summary { cursor: pointer; }
 .ditronix-doc-filter__status { margin: .3rem 0 0; font-size: .9rem; }

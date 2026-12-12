@@ -35,7 +35,7 @@
   ["ipem","IPEM Power and Energy Monitor",null,"","IPEM-IoT-Power-Energy-Monitor",{"archived":true}],
   ["ipex","IPEX Controller Expansion Board",null,"","IPEX-IoT-Power-Energy-Controller-Expansion-Board",{"archived":true}],
   ["lbem","LBEM LoRa Battery Energy Monitor",null,"","LBEM-LoRa-IoT-Battery-Energy-Monitor",{"archived":true}],
-  ["lmic","LMIC Linear Motor Actuator Controller",null,"","LMIC-Linear-Motor-Actuator-IoT-Controller",{"archived":true}],
+  ["lmic","LMIC Linear Motor Actuator Controller",null,"","LMIC-Linear-Motor-IoT-Controller",{"archived":true}],
   ["pvim","PVIM Precision Voltage Monitor",null,"","PVIM-Precision-Voltage-IoT-Monitor",{"archived":true}],
   ["rmis","RMIS Remote Monitoring",null,"","RMIS-Remote-Monitoring-IoT-System",{"archived":true}],
   ["rpem","RPEM Remote Power and Energy Monitor",null,"","RPEM-Remote-Power-Energy-Monitor",{"archived":true}],

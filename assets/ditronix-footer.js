@@ -33,6 +33,12 @@ function startAnalytics() {
     allow_ad_personalization_signals: false,
     page_location: location.origin + location.pathname,
   });
+  window.addEventListener('ditronix-search-analytics', ({ detail }) => {
+    if (window[analyticsDisabled] || !detail ||
+        !['view_search_results', 'search_result_click'].includes(detail.event)) return;
+    gtag('event', detail.event, detail.parameters);
+  });
+
   const tag = document.createElement('script');
   tag.async = true;
   tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
@@ -103,7 +109,7 @@ class DitronixFooter extends HTMLElement {
       </footer>
       <dialog aria-labelledby="privacy-title">
         <h2 id="privacy-title">Privacy preferences</h2>
-        <p>Allow Google Analytics to measure visits, downloads and outbound links. You can change this preference at any time.</p>
+        <p>Allow Google Analytics to measure visits, downloads, outbound links, recognised search topics and search result clicks. You can change this preference at any time.</p>
         <button type="button" class="analytics" aria-pressed="false">Allow analytics</button>
         <button type="button" class="close">Close</button>
       </dialog>

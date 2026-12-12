@@ -1,3 +1,5 @@
+import { createSearchAnalytics } from './search-analytics.js';
+
 const root = document.querySelector('#repository-directory');
 
 function initialize() {
@@ -32,6 +34,7 @@ function initialize() {
   const codeResults = root.querySelector('.ditronix-code-results');
   const layout = document.createElement('div');
   layout.className = 'ditronix-doc-results';
+  const analytics = createSearchAnalytics('files_and_code', layout);
   const columns = document.createElement('div');
   columns.className = 'ditronix-doc-results__columns';
   const repositories = document.createElement('div');
@@ -232,6 +235,7 @@ function initialize() {
       if (exampleCount) summary.push(exampleCount + (exampleCount === 1 ? ' code example' : ' code examples'));
     }
     const folderCount = matchingFolders.length;
+    analytics.update(terms.join(' '), visible + matches.length + matchingDocuments.length + folderCount);
     if (folderCount) summary.push(folderCount + (folderCount === 1 ? ' code folder' : ' code folders'));
     if (!terms.length) {
       status.replaceChildren(...initialSummary);

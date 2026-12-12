@@ -1,8 +1,11 @@
+import { createSearchAnalytics } from './search-analytics.js';
+
 const form = document.querySelector('.documentation-search form');
 const input = form.querySelector('input');
 const clear = form.querySelector('button');
 const status = form.querySelector('[data-search-status]');
 const results = form.querySelector('ul');
+const analytics = createSearchAnalytics('documentation', results);
 const endpoints = [...document.querySelectorAll('[data-search-index]')].map((card) => card.dataset.searchIndex);
 const resultLimit = 8;
 let catalogRequest;
@@ -59,6 +62,7 @@ function makeResult({ title, url, text, project }, words) {
 async function updateSearch() {
   const request = ++revision;
   const phrase = normalize(input.value);
+  analytics.update(phrase);
   const words = phrase.split(' ').filter(Boolean);
   clear.disabled = !input.value;
   results.replaceChildren();
@@ -82,6 +86,7 @@ async function updateSearch() {
     return;
   }
   const count = matches.length;
+  analytics.update(phrase, count);
   const message = count > resultLimit ? `Showing ${shown.length} of ${count} matching pages.`
     : count === 1 ? '1 matching page.' : count ? `${count} matching pages.` : 'No pages match. Try another term.';
   status.textContent = incomplete ? `${message} Some project indexes are temporarily unavailable.` : message;

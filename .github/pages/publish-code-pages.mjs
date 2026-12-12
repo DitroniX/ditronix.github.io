@@ -138,18 +138,22 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     const destination = path.join(site, decodeURIComponent(route), 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
     const navigation = '<aside aria-label="Code navigation">' +
-      (sidebar ?? '') + list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
+      (sidebar ? sidebar + '<hr>' : '') + list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
         pageLink('/sitemap.html', 'Documentation sitemap')]) + '</aside>';
     await writeFile(destination, render(title, route, 'Code documentation', '/repositories.html', [], navigation, '<h1>' + escape(title) + '</h1>' + body)
       .replace('>GitHub Wiki</a>', '>Files and Code Folders</a>'));
   };
 
   for (const { repo, branch, paths } of groups) {
-    const folders = new Set(paths.filter(validFolder));
-    if (!folders.size) continue;
-    const repoRoute = folderRoute(repo);
     const docs = projectRoutes.get(repo);
     const aqil = docs === '/projects/aqil/';
+    const folders = new Set(paths.filter(validFolder));
+    if (aqil) {
+      folders.add('Certification');
+      folders.add('Datasheets and Information');
+    }
+    if (!folders.size) continue;
+    const repoRoute = folderRoute(repo);
     const repoTitle = aqil ? 'AQIL code index' : repo + ' code examples';
     const children = new Map();
     for (const folder of folders) {
@@ -188,7 +192,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const source = github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file);
         await writePage(route, 'AQIL repository README',
           '<p>' + pageLink(source, 'View README on GitHub') +
-          (docs ? ' · ' + pageLink(docs, 'AQIL documentation') : '') + '</p>' + body);
+          (docs ? ' · ' + pageLink(docs, 'AQIL documentation') : '') + '</p>' + body, codeSidebar());
       });
     }
     for (const folder of folders) {

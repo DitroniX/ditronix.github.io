@@ -390,8 +390,9 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
     '<circle cx="18" cy="19" r="3"/></svg>Share</button>' +
     '<span role="status" data-document-share-status></span>' + theme + '</div>');
   if (html !== original) {
-    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/document-share.css">' +
-      '<script src="/assets/document-share.js" defer></script></head>');
+    html = html.replace(/<\/head>|(?=<body\b)/i, (boundary) =>
+      '<link rel="stylesheet" href="/assets/document-share.css">' +
+      '<script src="/assets/document-share.js" defer></script>' + boundary);
   }
   for (const [asset, version] of versionedAssets) {
     html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css|repository-directory\.(?:css|js)|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,

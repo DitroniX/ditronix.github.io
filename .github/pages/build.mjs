@@ -318,10 +318,13 @@ async function renderProject([slug, project, family, description, repo, { archiv
 const publishedProjects = await Promise.all(projects.map(renderProject));
 const directory = await repositoryInventory(!wikiRoot);
 const { groups } = extractDirectory(directory);
-const codeGroups = groups.filter(({ repo }) => repo !== 'ditronix.github.io');
+const directoryHiddenRepos = new Set(['ditronix', 'ditronix.github.io']);
+const codeGroups = groups.filter(({ repo }) => !directoryHiddenRepos.has(repo.toLowerCase()));
 const directoryCardPattern = /<section class="ditronix-doc-project">[\s\S]*?<\/section>/g;
-const publicDirectory = directory.replace(directoryCardPattern, (card) =>
-  /href="https:\/\/github\.com\/DitroniX\/ditronix\.github\.io"/i.test(card) ? '' : card);
+const publicDirectory = directory.replace(directoryCardPattern, (card) => {
+  const repo = card.match(/href="https:\/\/github\.com\/DitroniX\/([\w.-]+)"/i)?.[1];
+  return directoryHiddenRepos.has(repo?.toLowerCase()) ? '' : card;
+});
 const wikiPageTotal = [...publicDirectory.matchAll(/<ul class="ditronix-doc-wiki-links">([\s\S]*?)<\/ul>/g)]
   .reduce((total, [, rows]) => total + [...rows.matchAll(/<li>/g)].length, 0);
 const codeFolderTotal = codeGroups.reduce((total, group) => total + group.paths.length, 0);

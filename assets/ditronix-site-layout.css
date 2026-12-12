@@ -50,6 +50,78 @@ body { margin: 0; }
   }
 }
 
+.site-search-panel { margin-block-end: 1.25rem; }
+.site-search-panel__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(36%, 18rem);
+  gap: .75rem;
+}
+.site-search-panel :is(.site-search-panel__content, .site-search-panel__illustration) {
+  border: 1px solid #d0c2dc;
+  border-radius: .75rem;
+  background: #f9f6fb;
+}
+html[data-theme="dark"] .site-search-panel :is(.site-search-panel__content, .site-search-panel__illustration) {
+  background: #282034;
+  border-color: #79648b;
+}
+.site-search-panel__content {
+  display: grid;
+  align-content: start;
+  gap: .625rem;
+  min-width: 0;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+}
+.site-search-panel label {
+  display: block;
+  margin-block-end: .375rem;
+  font-weight: 650;
+}
+.site-search-panel .site-search-controls input { max-width: 23rem; }
+.site-search-panel .site-search-panel__stats {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.site-search-panel__stats:empty { display: none; }
+.site-search-panel__illustration {
+  position: relative;
+  overflow: hidden;
+}
+.site-search-panel__artwork {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.site-search-panel .site-search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4rem;
+  max-width: 27.5rem;
+}
+.site-search-panel .site-search-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 58rem) {
+  .site-search-panel .site-search-controls { grid-template-columns: minmax(0, 1fr) 4rem 11rem; max-width: 39rem; }
+  .site-search-panel .site-search-link {
+    grid-column: auto;
+    justify-self: stretch;
+    justify-content: center;
+  }
+}
+@media (max-width: 42rem) {
+  .site-search-panel__layout { grid-template-columns: minmax(0, 1fr); }
+  .site-search-panel__illustration {
+    width: min(70%, 16rem);
+    aspect-ratio: 16 / 9;
+    justify-self: center;
+  }
+}
+
 .site-search-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
 .site-search-controls :is(input, button, .site-search-link) {
   box-sizing: border-box;

@@ -47,21 +47,21 @@
   <div class="site">
     <!-- SITE HEADER -->
     <main>
-      <section class="documentation-search" aria-labelledby="search-label">
+      <section class="site-search-panel documentation-search" aria-labelledby="search-label">
         <form role="search" aria-labelledby="search-label">
-          <div class="documentation-search__actions">
-            <div class="documentation-search__field">
-              <label for="documentation-query" id="search-label">Search documentation</label>
-              <div class="site-search-controls">
-                <input id="documentation-query" type="search" placeholder="Try RS-485 or wiring" autocomplete="off" aria-controls="documentation-results">
-                <button type="button" disabled>Clear</button>
-                <a class="site-search-link" href="/repositories.html">Files and Code Folders</a>
+          <div class="site-search-panel__layout">
+            <div class="site-search-panel__content">
+              <div>
+                <label for="documentation-query" id="search-label">Search documentation</label>
+                <div class="site-search-controls">
+                  <input id="documentation-query" type="search" placeholder="Try RS-485 or wiring" autocomplete="off" aria-controls="documentation-results">
+                  <button type="button" disabled>Clear</button>
+                  <a class="site-search-link" href="/repositories.html">Files and Code Folders</a>
+                </div>
               </div>
+              <p class="site-search-panel__stats" data-library-counts>Search project guides, product overviews and brochures.</p>
             </div>
-            <img class="documentation-search__artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt="">
-          </div>
-          <div class="documentation-search__library">
-            <p data-library-counts>Search project guides, product overviews and brochures.</p>
+            <div class="site-search-panel__illustration"><img class="site-search-panel__artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt=""></div>
           </div>
           <p data-search-status role="status"></p>
           <ul id="documentation-results" class="documentation-search__results" hidden></ul>

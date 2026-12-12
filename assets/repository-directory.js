@@ -67,7 +67,9 @@ function initialize() {
   }
   const codeIndex = new Map(JSON.parse(codeData).map((group) => [group.repo, group]));
   const codeFolders = entries.flatMap(({ project, name }) => {
-    const group = codeIndex.get(name.trim());
+    const repository = project.querySelector('[data-github-repository]');
+    const repo = repository ? new URL(repository.href).pathname.split('/')[2] : name.trim();
+    const group = codeIndex.get(repo);
     if (!group) return [];
     return group.paths.map((path) => ({
       name,
@@ -91,7 +93,7 @@ function initialize() {
     for (const link of project.querySelectorAll('li > a:not([data-pdf])')) {
       const url = new URL(link.dataset.exampleSource || link.dataset.readmeSource || link.href);
       const type = link.hasAttribute('data-code-example') ? 'Code example'
-        : url.pathname.includes('/blob/') ? 'Repository document' : 'Wiki page';
+        : link.closest('.ditronix-doc-wiki-links') ? 'Wiki page' : 'Repository document';
       const path = decodeURIComponent(url.pathname).split('/').slice(3).join(' ');
       const codeDocs = type === 'Code example'
         ? webCodeLinks.get(decodeURIComponent(url.pathname.slice(0, url.pathname.lastIndexOf('/')))) : undefined;
@@ -244,7 +246,7 @@ function initialize() {
     status.replaceChildren(...parts.map((part) => {
       if (!/^\d+$/.test(part)) return document.createTextNode(part);
       const number = document.createElement('strong');
-      number.textContent = part;
+      number.textContent = new Intl.NumberFormat('en-GB').format(Number(part));
       return number;
     }));
   }

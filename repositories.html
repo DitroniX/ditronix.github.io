@@ -15,19 +15,21 @@
   <div class="site">
     <!-- SITE HEADER -->
     <main id="repository-directory">
-      <div class="ditronix-doc-filter">
-        <div class="ditronix-doc-filter__actions">
-          <div class="ditronix-doc-filter__search" hidden>
-            <label for="DitronixRepositoryFilter"><strong>Find a repository or search documents and code folders</strong></label>
-            <div class="site-search-controls">
-              <input id="DitronixRepositoryFilter" type="search" placeholder="Repository, document or code folder" autocomplete="off">
-              <button type="button" disabled>Clear</button>
-              <a class="site-search-link" href="/">Documentation</a>
+      <div class="site-search-panel ditronix-doc-filter">
+        <div class="site-search-panel__layout">
+          <div class="site-search-panel__content">
+            <div class="ditronix-doc-filter__search" role="search" aria-labelledby="repository-search-label" hidden>
+              <label for="DitronixRepositoryFilter" id="repository-search-label">Search repositories, documents and code</label>
+              <div class="site-search-controls">
+                <input id="DitronixRepositoryFilter" type="search" placeholder="Repository, file or code" autocomplete="off">
+                <button type="button" disabled>Clear</button>
+                <a class="site-search-link" href="/">Documentation</a>
+              </div>
             </div>
+            <p class="site-search-panel__stats" role="status"></p>
           </div>
-          <img class="repository-directory-artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt="">
+          <div class="site-search-panel__illustration"><img class="site-search-panel__artwork" src="/assets/ditronix-github-workbench.jpg" width="480" height="270" alt=""></div>
         </div>
-        <p class="ditronix-doc-filter__status" role="status"></p>
       </div>
       <p>Browse <a href="https://github.com/DitroniX" target="_blank" rel="noopener">DitroniX on GitHub</a> for project repositories, setup guides, PDFs and example code. <a href="/code/">Browse code documentation</a>.</p>
       <details class="ditronix-pdf-results ditronix-code-results" aria-label="Code folder search results" hidden open>

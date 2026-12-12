@@ -318,6 +318,10 @@ async function renderProject([slug, project, family, description, repo, { archiv
 const publishedProjects = await Promise.all(projects.map(renderProject));
 const directory = await repositoryInventory(!wikiRoot);
 const { groups: codeGroups } = extractDirectory(directory);
+const wikiPageTotal = [...directory.matchAll(/<ul class="ditronix-doc-wiki-links">([\s\S]*?)<\/ul>/g)]
+  .reduce((total, [, rows]) => total + [...rows.matchAll(/<li>/g)].length, 0);
+const codeFolderTotal = codeGroups.reduce((total, group) => total + group.paths.length, 0);
+const codeExampleTotal = [...directory.matchAll(/ data-code-example=""/g)].length;
 const withCode = new Set(codeGroups.map(({ repo }) => repo));
 const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(repo))
   .map(({ route, repo }) => [route, '/code/' + encodeURIComponent(repo) + '/']));
@@ -410,6 +414,9 @@ for (const [file, sections] of [
   const motorControllers = /<!-- MOTOR CONTROLLERS START -->([\s\S]*?)<!-- MOTOR CONTROLLERS END -->/;
   const motorSection = template.match(motorControllers)?.[1] ?? '';
   await writeFile(target, template.replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'DitroniX Project Documentation'))
+    .replace('data-library-counts', () => 'data-library-counts data-wiki-pages="' + wikiPageTotal +
+      '" data-code-folders="' + codeFolderTotal +
+      '" data-code-examples="' + codeExampleTotal + '"')
     .replace(motorControllers, '').replace('<!-- PROJECTS -->',
     () => sections.join('\n').replace('<!-- MOTOR CONTROLLERS -->', () => motorSection)));
 }
@@ -463,7 +470,7 @@ const codeFiles = new Map([...publishedExamples].map(([source, route]) => {
 }));
 const versionedAssets = await Promise.all([
   'ditronix-footer.js', 'product-brochure-theme.css', 'ditronix-theme.css',
-  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'repository-directory.css', 'repository-directory.js', 'document-share.css', 'document-share.js',
+  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'documentation-search.js', 'repository-directory.css', 'repository-directory.js', 'document-share.css', 'document-share.js',
 ].map(async (file) => {
   const version = createHash('sha256').update(await readFile(path.join('assets', file))).digest('hex').slice(0, 12);
   return ['/assets/' + file, version];
@@ -486,7 +493,7 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
       '<script src="/assets/document-share.js" defer></script>' + boundary);
   }
   for (const [asset, version] of versionedAssets) {
-    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css|repository-directory\.(?:css|js)|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,
+    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.(?:css|js)|repository-directory\.(?:css|js)|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
   if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {

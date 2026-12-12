@@ -116,7 +116,7 @@ async function renderProject([slug, project, family, description, repo, { archiv
   const lookup = new Map([...pages].map(([name, page]) => [pageKey(name), page]));
   if (lookup.size !== pages.size) throw new Error(project + ' has colliding Wiki page names');
   const imageJobs = new Map();
-  const logo = { 'ipem-s3-ai': 'IPEM S3-AI Logo.png', 'ipem-six': 'IPEM SIX Logo.png', espknack: 'ESPKnack Logo.png' }[slug];
+  const logo = { 'ipem-s3-ai': 'IPEM S3-AI Logo.png', 'ipem-six': 'IPEM SIX Logo.png', espknack: 'ESPKnack Logo.png', ibem: 'IBEM Logo.png' }[slug];
   const logoImage = logo ? image(repoUrl + '/blob/main/' + encodePath('Datasheets and Information/' + logo)) : null;
   const logos = {
     epem: [

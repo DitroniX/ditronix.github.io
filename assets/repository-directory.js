@@ -10,6 +10,8 @@ function initialize() {
       .find((anchor) => anchor.textContent.trim() === 'Repository');
     if (!repository) return [];
     const row = repository.parentElement;
+    row.style.gap = 'var(--repository-action-gap, .4em .6em)';
+    row.parentElement.style.paddingInlineStart = 'var(--repository-action-indent, 1em)';
     row.append(repository);
     return [{ row, repository }];
   });

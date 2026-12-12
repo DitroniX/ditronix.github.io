@@ -27,6 +27,7 @@ html[data-theme="dark"] #repository-directory {
   .ditronix-doc-project { --repository-action-gap: .2rem; --repository-action-indent: 0; }
 }
 @media (max-width: 340px) {
+  #repository-directory { padding-inline: .5rem; }
   .ditronix-doc-project { padding-inline: .4rem; }
 }
 #repository-directory summary { cursor: pointer; }

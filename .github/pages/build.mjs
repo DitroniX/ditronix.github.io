@@ -361,6 +361,9 @@ await writeFile(directoryPage, directoryTemplate
     })));
 
 const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
+const wikiOutputFiles = new Map(publishedProjects.filter(({ brochureOnly }) => !brochureOnly)
+  .flatMap(({ route, pages }) => [...pages].filter(([name]) => name !== 'Home')
+    .map(([, href]) => [decode(route + href), decode(route + href) + '.html'])));
 if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
 const footerAssets = await Promise.all(['ditronix-footer.js', 'product-brochure-theme.css'].map(async (file) => {
@@ -392,7 +395,8 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
   for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {
     const linked = URL.parse(reference.replaceAll('&amp;', '&'), url);
     if (linked?.origin !== origin || linked.pathname.startsWith('/WREN-Recliner-')) continue;
-    const filename = decode(linked.pathname) + (linked.pathname.endsWith('/') ? 'index.html' : '');
+    const pathname = decode(linked.pathname);
+    const filename = wikiOutputFiles.get(pathname) ?? pathname + (pathname.endsWith('/') ? 'index.html' : '');
     if (!checkedPaths.has(filename)) checkedPaths.set(filename, file);
   }
 }

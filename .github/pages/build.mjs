@@ -353,7 +353,8 @@ console.log('Linked ' + directImages.size + ' GitHub images directly, avoiding '
   (avoidedImageBytes / 1_000_000).toFixed(1) + ' MB in the Pages upload.');
 for (const [file, sections] of [
   ['index.html', [...cardGroups].sort(([a], [b]) => Number(a === archiveFamily) - Number(b === archiveFamily)).flatMap(([family, cards]) => {
-    const section = '<section class="project-family"><h2>' + escape(family) +
+    const section = '<section class="project-family"' + (family === archiveFamily ? ' id="archived-projects"' : '') +
+      '><h2>' + escape(family) +
       '</h2>' +
       (family === archiveFamily ? '<p>These projects are no longer actively maintained. Documentation and code are available for reference.</p>' : '') +
       '<div class="project-grid">' + cards.join('\n') + '</div></section>';

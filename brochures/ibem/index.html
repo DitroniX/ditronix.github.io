@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="IBEM battery energy monitor. Features and A4 overview for the existing ESP32-C3 board while the product is under redesign.">
+  <link rel="canonical" href="https://ditronix.github.io/projects/ibem/brochure/">
+  <title>IBEM Product Overview</title>
+  <link rel="stylesheet" href="brochure.css">
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://ditronix.github.io/"><img src="assets/ditronix-logo.png" alt="DitroniX"></a>
+    <span class="origin"><img src="assets/union-jack.png" alt="">Designed and made in the UK</span>
+    <a class="button no-print" href="IBEM-Product-Overview.pdf">Download A4 PDF</a>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>IBEM</h1>
+      <p class="lead">IoT Battery Energy Monitor</p>
+      <p>Track charge and discharge current, battery voltage, power, and energy in DC battery and solar storage systems.</p>
+      <p class="design-status"><strong>Under redesign.</strong> This overview describes the existing ESP32-C3 board shown here.</p>
+    </div>
+    <figure><img src="assets/ibem-board.jpg" alt="IBEM ESP32-C3 board with two M8 terminals"><figcaption>Existing IBEM ESP32-C3 board, revision 1.2404.102P</figcaption></figure>
+  </section>
+  <section>
+    <h2>Feature highlights</h2>
+    <ul class="specs">
+      <li><strong>Bidirectional current</strong>Up to ±100 A nominal DC measurement.</li>
+      <li><strong>Battery voltage</strong>Measures up to 80 V DC. Onboard supply accepts 4.5–80 V DC.</li>
+      <li><strong>Onboard current sensors</strong>Hall sensors, a 16-bit ADS1115 ADC, and M8 current terminals.</li>
+      <li><strong>Wireless connectivity</strong>ESP32-C3 with 2.4 GHz Wi-Fi and Bluetooth LE.</li>
+      <li><strong>Local monitoring</strong>I²C connection for an optional OLED display.</li>
+      <li><strong>Firmware development</strong>USB-C programming and open PlatformIO examples.</li>
+    </ul>
+  </section>
+  <section class="panel integration">
+    <div>
+      <h2>Use with your monitoring system</h2>
+      <p>The existing firmware examples cover MQTT and Domoticz. The project also provides ESPHome configuration for Home Assistant.</p>
+    </div>
+  </section>
+  <nav class="actions" aria-label="IBEM resources">
+    <a class="button" href="https://ditronix.github.io/projects/ibem/">Setup and documentation</a>
+    <a class="button" href="https://github.com/DitroniX/IBEM-IoT-Battery-Energy-Monitor">GitHub project</a>
+    <a class="button" href="https://ditronix.net/pages/support">DitroniX support</a>
+  </nav>
+  <footer><span>DitroniX · IBEM project overview</span><span class="edition"><time datetime="2026-12" title="December 2026">2612</time><a href="https://ditronix.net/">ditronix.net</a></span></footer>
+</main>
+<ditronix-footer class="no-print"></ditronix-footer>
+<script src="/assets/ditronix-footer.js?v=files-nav" defer></script>
+</body>
+</html>

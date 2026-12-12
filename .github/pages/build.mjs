@@ -377,6 +377,7 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
 const archivedRepos = new Set(publishedProjects.filter(({ archived }) => archived).map(({ repo }) => repo));
 const markedDirectory = directory.replace(/<section class="ditronix-doc-project">[\s\S]*?<\/section>/g, (card) => {
   const repo = card.match(/href="https:\/\/github\.com\/DitroniX\/([\w.-]+)"/)?.[1];
+  if (repo === 'ditronix.github.io') return '';
   const clean = card.replaceAll(' ' + archiveBadge, '');
   return archivedRepos.has(repo) ? clean.replace('</h5>', ' ' + archiveBadge + '</h5>') : clean;
 });

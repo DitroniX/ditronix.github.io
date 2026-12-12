@@ -24,11 +24,12 @@ async function showLibraryCounts() {
   const paths = [...new Set(lists.flat())].filter((path) =>
     path !== '/' && path !== '/repositories.html' && !path.endsWith('/sitemap.html'));
   const brochures = paths.filter((path) => /\.pdf$/i.test(path)).length;
-  const { wikiPages, codeFolders, codeExamples } = libraryCounts.dataset;
+  const { wikiPages, codeFolders, codeExamples, repositoryPdfs } = libraryCounts.dataset;
   const totals = [
     [endpoints.length, 'project', 'projects'],
     [paths.length - brochures, 'documentation page', 'documentation pages'],
-    ...(brochures ? [[brochures, 'printable PDF', 'printable PDFs']] : []),
+    [brochures, 'brochure', 'brochures'],
+    ...(repositoryPdfs === undefined ? [] : [[Number(repositoryPdfs), 'repository PDF', 'repository PDFs']]),
     ...(wikiPages === undefined ? [] : [[Number(wikiPages), 'wiki page', 'wiki pages']]),
     ...(codeFolders === undefined ? [] : [[Number(codeFolders), 'code folder', 'code folders']]),
     ...(codeExamples === undefined ? [] : [[Number(codeExamples), 'code example', 'code examples']]),

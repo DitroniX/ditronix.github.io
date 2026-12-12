@@ -56,12 +56,12 @@ body { margin: 0; }
   grid-template-columns: minmax(0, 1fr) min(36%, 18rem);
   gap: .75rem;
 }
-.site-search-panel :is(.site-search-panel__content, .site-search-panel__illustration) {
+.site-search-panel .site-search-panel__content {
   border: 1px solid #d0c2dc;
   border-radius: .75rem;
   background: #f9f6fb;
 }
-html[data-theme="dark"] .site-search-panel :is(.site-search-panel__content, .site-search-panel__illustration) {
+html[data-theme="dark"] .site-search-panel .site-search-panel__content {
   background: #282034;
   border-color: #79648b;
 }
@@ -84,17 +84,12 @@ html[data-theme="dark"] .site-search-panel :is(.site-search-panel__content, .sit
   line-height: 1.5;
 }
 .site-search-panel__stats:empty { display: none; }
-.site-search-panel__illustration {
-  position: relative;
-  overflow: hidden;
-}
 .site-search-panel__artwork {
   display: block;
-  position: absolute;
-  inset: 0;
+  align-self: end;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
+  border-radius: .75rem;
 }
 .site-search-panel .site-search-controls {
   display: grid;
@@ -106,7 +101,9 @@ html[data-theme="dark"] .site-search-panel :is(.site-search-panel__content, .sit
   justify-self: start;
 }
 @media (min-width: 58rem) {
-  .site-search-panel .site-search-controls { grid-template-columns: minmax(0, 1fr) 4rem 11rem; max-width: 39rem; }
+  .site-search-panel__content { grid-template-columns: minmax(0, max-content); }
+  .site-search-panel .site-search-controls { grid-template-columns: minmax(0, 1fr) 4rem 11rem; max-width: none; }
+  .site-search-panel .site-search-controls input { max-width: none; }
   .site-search-panel .site-search-link {
     grid-column: auto;
     justify-self: stretch;
@@ -115,9 +112,8 @@ html[data-theme="dark"] .site-search-panel :is(.site-search-panel__content, .sit
 }
 @media (max-width: 42rem) {
   .site-search-panel__layout { grid-template-columns: minmax(0, 1fr); }
-  .site-search-panel__illustration {
+  .site-search-panel__artwork {
     width: min(70%, 16rem);
-    aspect-ratio: 16 / 9;
     justify-self: center;
   }
 }

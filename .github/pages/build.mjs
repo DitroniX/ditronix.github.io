@@ -321,6 +321,7 @@ const { groups: codeGroups } = extractDirectory(directory);
 const wikiPageTotal = [...directory.matchAll(/<ul class="ditronix-doc-wiki-links">([\s\S]*?)<\/ul>/g)]
   .reduce((total, [, rows]) => total + [...rows.matchAll(/<li>/g)].length, 0);
 const codeFolderTotal = codeGroups.reduce((total, group) => total + group.paths.length, 0);
+const repositoryPdfTotal = new Set([...directory.matchAll(/ data-pdf="([^"]+)"/g)].map(([, hash]) => hash)).size;
 const codeExampleTotal = [...directory.matchAll(/ data-code-example=""/g)].length;
 const withCode = new Set(codeGroups.map(({ repo }) => repo));
 const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(repo))
@@ -416,7 +417,7 @@ for (const [file, sections] of [
   await writeFile(target, template.replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'DitroniX Project Documentation'))
     .replace('data-library-counts', () => 'data-library-counts data-wiki-pages="' + wikiPageTotal +
       '" data-code-folders="' + codeFolderTotal +
-      '" data-code-examples="' + codeExampleTotal + '"')
+      '" data-code-examples="' + codeExampleTotal + '" data-repository-pdfs="' + repositoryPdfTotal + '"')
     .replace(motorControllers, '').replace('<!-- PROJECTS -->',
     () => sections.join('\n').replace('<!-- MOTOR CONTROLLERS -->', () => motorSection)));
 }

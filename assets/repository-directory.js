@@ -105,9 +105,16 @@ function initialize() {
 
   const wikiTotal = documents.filter((item) => item.type === 'Wiki page').length;
   const exampleTotal = documents.filter((item) => item.type === 'Code example').length;
-  const libraryTotal = entries.length + ' repositories · ' + (documents.length - wikiTotal - exampleTotal)
-    + ' documents · ' + pdfs.size + ' PDF · ' + wikiTotal + ' wiki pages · ' + codeFolders.length
-    + ' code folders · ' + exampleTotal + ' code examples';
+  let brochureTotal;
+  const librarySummary = () => [
+    entries.length + ' repositories',
+    (documents.length - wikiTotal - exampleTotal) + ' documents',
+    ...(brochureTotal === undefined ? [] : [brochureTotal + (brochureTotal === 1 ? ' brochure' : ' brochures')]),
+    pdfs.size + (pdfs.size === 1 ? ' repository PDF' : ' repository PDFs'),
+    wikiTotal + ' wiki pages',
+    codeFolders.length + ' code folders',
+    exampleTotal + ' code examples',
+  ].join(' · ');
   function update() {
     const terms = normalize(input.value).split(' ').filter((term) => term && term !== 'and' && term !== 'or');
     const projectNames = new Set(entries.map(({ title }) => title.split(' ')[0]));
@@ -238,7 +245,7 @@ function initialize() {
     const folderCount = matchingFolders.length;
     if (folderCount) summary.push(folderCount + (folderCount === 1 ? ' code folder' : ' code folders'));
     const message = !terms.length
-      ? libraryTotal
+      ? librarySummary()
       : visible || matches.length || matchingDocuments.length || folderCount
         ? summary.join(' · ')
         : 'No matching repositories, documents or code folders.';
@@ -264,6 +271,12 @@ function initialize() {
       loadPage('/sitemap.xml', 'text/xml'),
       loadPage(wren + 'sitemap.xml', 'text/xml'),
     ]);
+    if (sitemaps.every(({ status }) => status === 'fulfilled')) {
+      const brochurePaths = sitemaps.flatMap(({ value }) =>
+        [...value.querySelectorAll('loc')].map((entry) => new URL(entry.textContent.trim()).pathname));
+      brochureTotal = new Set(brochurePaths.filter((pathname) => /\.pdf$/i.test(pathname))).size;
+      if (!input.value.trim()) update();
+    }
     if (directory.status !== 'fulfilled') return;
 
     const repositories = new Map();

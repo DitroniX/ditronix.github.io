@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -70,13 +71,13 @@ def check_image(site, url, local_path):
                             is_svg or response.headers.get_content_type() == "image/svg+xml",
                         )
                     break
-                except OSError:
+                except (OSError, IncompleteRead):
                     if attempt == 2:
                         raise
                     time.sleep(attempt + 1)
         else:
             raise ValueError("Unsupported image URL")
-    except (OSError, ValueError, ElementTree.ParseError, SyntaxError) as error:
+    except (OSError, IncompleteRead, ValueError, ElementTree.ParseError, SyntaxError) as error:
         if isinstance(error, Image.UnidentifiedImageError):
             return "The response is not a decodable image"
         return str(error)

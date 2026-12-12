@@ -317,12 +317,16 @@ async function renderProject([slug, project, family, description, repo, { archiv
 
 const publishedProjects = await Promise.all(projects.map(renderProject));
 const directory = await repositoryInventory(!wikiRoot);
-const { groups: codeGroups } = extractDirectory(directory);
-const wikiPageTotal = [...directory.matchAll(/<ul class="ditronix-doc-wiki-links">([\s\S]*?)<\/ul>/g)]
+const { groups } = extractDirectory(directory);
+const codeGroups = groups.filter(({ repo }) => repo !== 'ditronix.github.io');
+const directoryCardPattern = /<section class="ditronix-doc-project">[\s\S]*?<\/section>/g;
+const publicDirectory = directory.replace(directoryCardPattern, (card) =>
+  /href="https:\/\/github\.com\/DitroniX\/ditronix\.github\.io"/i.test(card) ? '' : card);
+const wikiPageTotal = [...publicDirectory.matchAll(/<ul class="ditronix-doc-wiki-links">([\s\S]*?)<\/ul>/g)]
   .reduce((total, [, rows]) => total + [...rows.matchAll(/<li>/g)].length, 0);
 const codeFolderTotal = codeGroups.reduce((total, group) => total + group.paths.length, 0);
-const repositoryPdfTotal = new Set([...directory.matchAll(/ data-pdf="([^"]+)"/g)].map(([, hash]) => hash)).size;
-const codeExampleTotal = [...directory.matchAll(/ data-code-example=""/g)].length;
+const repositoryPdfTotal = new Set([...publicDirectory.matchAll(/ data-pdf="([^"]+)"/g)].map(([, hash]) => hash)).size;
+const codeExampleTotal = [...publicDirectory.matchAll(/ data-code-example=""/g)].length;
 const withCode = new Set(codeGroups.map(({ repo }) => repo));
 const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(repo))
   .map(({ route, repo }) => [route, '/code/' + encodeURIComponent(repo) + '/']));
@@ -427,9 +431,8 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
 
 const publishedCodeRoutes = new Set(codeRoutes);
 const repositoryBadges = new Map(publishedProjects.map(({ repo, statusBadge }) => [repo, statusBadge]));
-const markedDirectory = directory.replace(/<section class="ditronix-doc-project">[\s\S]*?<\/section>/g, (card) => {
+const markedDirectory = publicDirectory.replace(directoryCardPattern, (card) => {
   const repo = card.match(/href="https:\/\/github\.com\/DitroniX\/([\w.-]+)"/)?.[1];
-  if (repo === 'ditronix.github.io') return '';
   const route = '/code/' + encodeURIComponent(repo) + '/';
   const clean = card.replaceAll(' ' + archiveBadge, '').replaceAll(' ' + holdBadge, '')
     .replace(/<a\b([^>]*class="ditronix-support-contact"[^>]*)>(?:Repository|GitHub)<\/a>/,

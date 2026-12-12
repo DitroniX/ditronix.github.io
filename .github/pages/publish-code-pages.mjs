@@ -301,7 +301,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           const { href, name } = example;
           const fallback = () => fileLinks.push(sourceLink(href, name));
           const arduino = /\.ino$/i.test(name);
-          if (!live || (!arduino && !platformioProject) || /[/\\]/.test(name)) {
+          if (!live || /[/\\]/.test(name)) {
             fallback();
             continue;
           }
@@ -314,17 +314,17 @@ export async function publishCodePages({ site, groups, directory, render, live, 
             const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             bytes = new Uint8Array(await response.arrayBuffer());
-            if (!bytes.length || bytes.length > 1_000_000) throw new Error('Unexpected sketch size');
+            if (!bytes.length || bytes.length > 1_000_000) throw new Error('Unexpected source file size');
             const decoded = new TextDecoder('utf-8').decode(bytes);
             const unreadable = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufffd]/g;
             const count = [...decoded.matchAll(unreadable)].length;
-            if (count > Math.max(2, decoded.length * 0.01)) throw new Error('Unexpected sketch format');
+            if (count > Math.max(2, decoded.length * 0.01)) throw new Error('Unexpected source file format');
             if (count) {
               displayNote = '<p>Some characters are replaced in this preview. The download preserves the original file.</p>';
             }
             sketch = decoded.replace(unreadable, '\ufffd');
           } catch (error) {
-            console.warn('Could not read Arduino sketch ' + url + ': ' + error.message + '; retaining the GitHub link.');
+            console.warn('Could not preview source file ' + url + ': ' + error.message + '; retaining the GitHub link.');
             fallback();
             continue;
           }

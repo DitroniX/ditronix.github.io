@@ -428,6 +428,10 @@ const wikiOutputFiles = new Map(publishedProjects.filter(({ brochureOnly }) => !
     .map(([, href]) => [decode(route + href), decode(route + href) + '.html'])));
 if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
+const codeFiles = new Map([...publishedExamples].map(([source, route]) => {
+  const [, , repo, , ...file] = source.split('/');
+  return [repo.toLowerCase() + '/' + file.join('/'), route];
+}));
 const versionedAssets = await Promise.all([
   'ditronix-footer.js', 'product-brochure-theme.css', 'ditronix-theme.css',
   'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'repository-directory.css', 'repository-directory.js', 'document-share.css', 'document-share.js',
@@ -457,7 +461,7 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
   if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {
-    const updated = rewriteDocumentationLinks(html, publicWikiRoutes, url.pathname === '/repositories.html' ? undefined : codePages);
+    const updated = rewriteDocumentationLinks(html, publicWikiRoutes, url.pathname === '/repositories.html' ? undefined : codePages, codeFiles);
     html = updated.html;
     rewritten += updated.count;
   }

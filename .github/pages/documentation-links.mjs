@@ -42,10 +42,10 @@ export function wikiRoutes(projects) {
   ]));
 }
 
-export function rewriteDocumentationLinks(html, routes, codePages = new Map()) {
+export function rewriteDocumentationLinks(html, routes, codePages = new Map(), codeFiles = new Map()) {
   let count = 0;
   const result = html.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, (link, label) => {
-    if (/^(?:Wiki source|GitHub Wiki|Edit on GitHub)$/i.test(label.trim())) return link;
+    if (/^(?:Wiki source|GitHub Wiki|Edit on GitHub|View on GitHub|README on GitHub)$/i.test(label.trim())) return link;
     const href = link.match(/^<a\b[^>]*?\bhref=(?:"([^"]+)"|'([^']+)')/i);
     if (!href) return link;
     const address = URL.parse((href[1] ?? href[2]).replaceAll('&amp;', '&'), origin);
@@ -67,6 +67,15 @@ export function rewriteDocumentationLinks(html, routes, codePages = new Map()) {
           target = codePages.get(route);
         } catch {
           // Leave malformed source URLs alone.
+        }
+      }
+      const file = address.pathname.match(/^\/DitroniX\/([^/]+)\/blob\/(.+)$/i);
+      if (file && !address.searchParams.has('raw') && !address.hash && !/\bgithub\b/i.test(label)) {
+        try {
+          const name = rename.get(file[1].toLowerCase()) ?? file[1].toLowerCase();
+          target = codeFiles.get(name + '/' + decodeURIComponent(file[2]));
+        } catch {
+          // Keep malformed file URLs on GitHub.
         }
       }
       const wiki = address.pathname.match(/^\/DitroniX\/([^/]+)\/wiki(?:\/([^/]+))?\/?$/i);

@@ -134,11 +134,11 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     }
     return body;
   };
-  const writePage = async (route, title, body) => {
+  const writePage = async (route, title, body, sidebar) => {
     const destination = path.join(site, decodeURIComponent(route), 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
     const navigation = '<aside aria-label="Code navigation">' +
-      list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
+      (sidebar ?? '') + list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
         pageLink('/sitemap.html', 'Documentation sitemap')]) + '</aside>';
     await writeFile(destination, render(title, route, 'Code documentation', '/repositories.html', [], navigation, '<h1>' + escape(title) + '</h1>' + body)
       .replace('>GitHub Wiki</a>', '>Files and Code Folders</a>'));
@@ -149,7 +149,8 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     if (!folders.size) continue;
     const repoRoute = folderRoute(repo);
     const docs = projectRoutes.get(repo);
-    const repoTitle = repo + ' code examples';
+    const aqil = docs === '/projects/aqil/';
+    const repoTitle = aqil ? 'AQIL code index' : repo + ' code examples';
     const children = new Map();
     for (const folder of folders) {
       const parent = path.posix.dirname(folder);
@@ -159,11 +160,24 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     }
     const folderLinks = (parent) => list((children.get(parent) ?? []).map((folder) =>
       pageLink(folderRoute(repo, folder), parent ? path.posix.basename(folder) : folder)));
+    const codeSidebar = (current = '') => {
+      const folderLink = (folder, label) => '<a href="' + escape(folderRoute(repo, folder)) + '"' +
+        (folder === current ? ' aria-current="page"' : '') + '>' + escape(label) + '</a>';
+      const tree = (parent) => '<ul>' + (children.get(parent) ?? []).map((folder) => {
+        const link = folderLink(folder, path.posix.basename(folder));
+        if (!children.has(folder)) return '<li>' + link + '</li>';
+        const open = !parent || current === folder || current.startsWith(folder + '/');
+        return '<li><details' + (open ? ' open' : '') + '><summary>' + link + '</summary>' + tree(folder) + '</details></li>';
+      }).join('') + '</ul>';
+      return '<nav aria-label="AQIL code folders"><p><strong>' + folderLink('', 'AQIL code index') +
+        '</strong></p>' + tree('') + '</nav>';
+    };
     routes.push(repoRoute);
     catalogue.push(pageLink(repoRoute, repo));
     jobs.push(() => writePage(repoRoute, repoTitle,
-      '<p>' + pageLink(github + repo, 'GitHub repository') + (docs ? ' · ' + pageLink(docs, 'Project documentation') : '') + '</p>' + folderLinks('')));
-    if (repo === 'AQIL-ESP32-C6-SX1262-LoRa-Air-Quality-Monitor-IoT-Weather-Station') {
+      '<p>' + pageLink(github + repo, 'GitHub repository') + (docs ? ' · ' + pageLink(docs, 'Project documentation') : '') + '</p>' +
+      folderLinks(''), aqil ? codeSidebar() : undefined));
+    if (aqil) {
       const rootReadme = readmes.get('/DitroniX/' + repo + '/blob/' + branch);
       if (rootReadme) jobs.push(async () => {
         const file = decodePath(rootReadme);
@@ -188,12 +202,13 @@ export async function publishCodePages({ site, groups, directory, render, live, 
       routes.push(route);
       jobs.push(async () => {
         const file = readme && folder + '/' + decodeURIComponent(readme);
-        const introductory = '<p>' + pageLink(up, 'Parent code index') + ' · ' + pageLink(source, 'Browse source on GitHub')
+        const introductory = '<p>' + (aqil ? '' : pageLink(up, 'Parent code index') + ' · ') + pageLink(source, 'Browse source on GitHub')
           + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
         const body = await renderPublishedReadme(repo, branch, folders, file, route);
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
         const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
-        await writePage(route, repo + ' · ' + folder, introductory + body + links + files);
+        const title = (aqil ? 'AQIL' : repo) + ' · ' + folder;
+        await writePage(route, title, introductory + body + links + files, aqil ? codeSidebar(folder) : undefined);
       });
     }
   }

@@ -40,9 +40,9 @@ export async function addWrenRoutes(routes) {
       const url = URL.parse(href.replaceAll('&amp;', '&'));
       if (url?.origin !== origin || !url.pathname.startsWith(wrenRoot)) continue;
       paths.push(url.pathname);
-      const filename = url.pathname.slice(wrenRoot.length);
-      if (/^[^/]+\.html$/i.test(filename) && filename !== 'sitemap.html') {
-        pages.set(key(filename.slice(0, -5)), url.pathname);
+      const page = url.pathname.slice(wrenRoot.length).replace(/\.html$/i, '');
+      if (/^[^/]+$/.test(page) && page !== 'sitemap' && !/\.pdf$/i.test(page)) {
+        pages.set(key(page), wrenRoot + page);
       }
     }
     if (pages.has('documentation')) {
@@ -98,7 +98,7 @@ export function rewriteDocumentationLinks(html, routes, codePages = new Map(), c
     }
     let target;
     if (/^(?:www\.)?ditronix\.net$/i.test(address.hostname)) {
-      if (/^\/pages\/github\/?$/i.test(address.pathname)) target = '/repositories.html';
+      if (/^\/pages\/github\/?$/i.test(address.pathname)) target = '/repositories';
       if (/^\/pages\/github-documentation\/?$/i.test(address.pathname)) target = '/';
     } else if (address.hostname === 'github.com') {
       if (/^\/DitroniX\/Home-Assistant-Dev\/?$/i.test(address.pathname) &&

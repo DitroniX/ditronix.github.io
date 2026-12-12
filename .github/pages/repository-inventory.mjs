@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { scanDirectory } from './scan-repository-directory.mjs';
 
-const publishedMirror = 'https://ditronix.github.io/repositories.html';
+const publishedMirror = 'https://ditronix.github.io/repositories';
 const cardsPattern = /<section class="ditronix-doc-project">[\s\S]*?<\/section>/g;
 const indexPattern = /<script type="application\/json" class="ditronix-doc-code-index">\s*([\s\S]*?)\s*<\/script>/;
 

@@ -94,9 +94,9 @@ class DitronixFooter extends HTMLElement {
         </span>
         <nav class="footer-pages" aria-label="Footer navigation">
           <a href="/" aria-label="DitroniX Documentation">Documentation</a>
-          <a href="/repositories.html" aria-label="Files and Code Folders">Files &amp; Code</a>
+          <a href="/repositories" aria-label="Files and Code Folders">Files &amp; Code</a>
           <a href="https://ditronix.net/pages/contact" target="_blank" rel="noopener" aria-label="Contact (opens in a new tab)">Contact</a>
-          <a href="/sitemap.html">Sitemap</a>
+          <a href="/sitemap">Sitemap</a>
           <button type="button" class="privacy" aria-haspopup="dialog">Privacy</button>
           <a href="https://ditronix.net/">Shop</a>
         </nav>

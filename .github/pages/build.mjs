@@ -29,7 +29,7 @@ const archiveFamily = 'Archived Projects';
 const holdBadge = '<span class="archive-badge">On Hold</span>';
 const archiveBadge = '<span class="archive-badge">Archived</span>';
 const cardGroups = new Map();
-const sitemap = ['/', '/sitemap.html', '/repositories.html'];
+const sitemap = ['/', '/sitemap', '/repositories'];
 const sitemapGroups = [];
 const imageErrors = [];
 const directImages = new Set();
@@ -337,7 +337,7 @@ const codeProjectRoutes = new Map(publishedProjects.map(({ repo, route, brochure
   [repo, brochureOnly ? brochure : route]));
 const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
 const projectNames = new Map(publishedProjects.map(({ repo, project }) => [repo, project]));
-codeProjectRoutes.set(wrenRepo, '/' + wrenRepo + '/documentation.html');
+codeProjectRoutes.set(wrenRepo, '/' + wrenRepo + '/documentation');
 projectNames.set(wrenRepo, 'WREN C5');
 const referenceTypes = [
   [/-CT-Clamps$/i, () => 'CT clamps'],
@@ -407,7 +407,7 @@ console.log('Linked ' + directImages.size + ' GitHub images directly, avoiding '
 const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
 const wrenPaths = wikiRoot ? [] : await addWrenRoutes(publicWikiRoutes);
 const publishedPaths = [...new Set([...sitemap, ...wrenPaths])].filter((pathname) =>
-  pathname !== '/' && pathname !== '/repositories.html' && !pathname.endsWith('/sitemap.html'));
+  pathname !== '/' && pathname !== '/repositories' && !/\/sitemap(?:\.html)?$/.test(pathname));
 const brochureTotal = publishedPaths.filter((pathname) => /\.pdf$/i.test(pathname)).length;
 const countFormat = new Intl.NumberFormat('en-GB');
 const librarySummary = [
@@ -497,7 +497,11 @@ const versionedAssets = await Promise.all([
 }));
 const checkedPaths = new Map();
 let rewritten = 0;
-for (const file of (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'))) {
+const htmlFiles = (await readdir(site, { recursive: true })).filter((name) => name.endsWith('.html'));
+const htmlPaths = new Set(htmlFiles.map((file) => '/' + file.split(path.sep).join('/')));
+const wrenPages = new Set(wrenPaths.filter((pathname) => !/\.pdf$/i.test(pathname))
+  .map((pathname) => pathname.replace(/\.html$/i, '')));
+for (const file of htmlFiles) {
   const url = new URL(file.split(path.sep).join('/'), origin);
   const filename = path.join(site, file);
   const original = await readFile(filename, 'utf8');
@@ -526,12 +530,24 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
     const code = projectCode.get(projectRoute);
     if (code) html = html.replace('>GitHub Wiki</a>', '>GitHub Wiki</a><a href="' + code + '">Code docs</a>');
   }
+  html = html.replace(/<a\b[^>]*>/gi, (tag) => {
+    if (/\sdownload(?:\s|=|>)/i.test(tag)) return tag;
+    return tag.replace(/(\bhref\s*=\s*)(["'])([^"']+)\2/i, (attribute, prefix, quote, href) => {
+      if (!/\.html(?:[?#]|$)/i.test(href)) return attribute;
+      const target = URL.parse(href.replaceAll('&amp;', '&'), url);
+      if (target?.origin !== origin) return attribute;
+      const pathname = target.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+      if (!htmlPaths.has(decode(target.pathname)) && !wrenPages.has(pathname)) return attribute;
+      return prefix + '"' + escape(pathname + target.search + target.hash) + '"';
+    });
+  });
   if (html !== original) await writeFile(filename, html);
   for (const [, reference] of html.matchAll(/<(?:a|img)\b[^>]*?\b(?:href|src)="([^"]+)"/gi)) {
     const linked = URL.parse(reference.replaceAll('&amp;', '&'), url);
     if (linked?.origin !== origin || linked.pathname.startsWith('/WREN-Recliner-')) continue;
     const pathname = decode(linked.pathname);
-    const filename = wikiOutputFiles.get(pathname) ?? pathname + (pathname.endsWith('/') ? 'index.html' : '');
+    const filename = wikiOutputFiles.get(pathname) ??
+      (pathname.endsWith('/') ? pathname + 'index.html' : htmlPaths.has(pathname + '.html') ? pathname + '.html' : pathname);
     if (!checkedPaths.has(filename)) checkedPaths.set(filename, file);
   }
 }

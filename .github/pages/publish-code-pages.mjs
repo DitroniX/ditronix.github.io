@@ -209,9 +209,9 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     const destination = path.join(site, decodeURIComponent(route), 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
     const navigation = '<aside aria-label="Code navigation">' +
-      (sidebar ? sidebar + '<hr>' : '') + list([pageLink('/code/', 'Code documentation'), pageLink('/repositories.html', 'Files and Code Folders'),
-        pageLink('/sitemap.html', 'Documentation sitemap')]) + '</aside>';
-    await writeFile(destination, render(title, route, 'Code documentation', '/repositories.html', [], navigation, '<h1>' + escape(title) + '</h1>' + body)
+      (sidebar ? sidebar + '<hr>' : '') + list([pageLink('/code/', 'Code documentation'), pageLink('/repositories', 'Files and Code Folders'),
+        pageLink('/sitemap', 'Documentation sitemap')]) + '</aside>';
+    await writeFile(destination, render(title, route, 'Code documentation', '/repositories', [], navigation, '<h1>' + escape(title) + '</h1>' + body)
       .replace('>GitHub Wiki</a>', '>Files and Code Folders</a>'));
   };
 

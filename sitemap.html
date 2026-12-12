@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://ditronix.github.io/sitemap.html">
   <style>
     :root { font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
-    body { max-width: 76rem; margin: 1rem auto; padding-inline: 1rem; --ditronix-footer-width: 100%; }
+    body { width: min(calc(100% - var(--ditronix-document-gutters, 2rem)), var(--ditronix-document-width, 90rem)); margin: 1rem auto; --ditronix-footer-width: 100%; }
     header { border-radius: .75rem; background: var(--ditronix-bar-background); color: #fff; padding: 1rem 1.5rem; }
     header a { color: inherit; }
     header img { display: block; width: 7rem; height: auto; }

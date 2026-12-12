@@ -5,6 +5,23 @@ const rename = new Map([
   ['espkite-esp32-c6-sx1262-lora-rs485-60v-relays', 'espkite-esp32-c6-sx1262-lora-rs485-60v-relay'],
 ]);
 
+function wrenFirmwareDownload(url) {
+  const githubPrefix = new RegExp('^/DitroniX/' + wrenRepo + '/(?:raw|blob)/main/');
+  const rawPrefix = '/DitroniX/' + wrenRepo + '/main/';
+  try {
+    const source = url.hostname === 'github.com' && githubPrefix.test(url.pathname)
+      ? url.pathname.replace(githubPrefix, '')
+      : url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith(rawPrefix)
+        ? url.pathname.slice(rawPrefix.length) : '';
+    const parts = source.split('/').map(decodeURIComponent);
+    if (!/^Code\/WREN C5 (?:BLE Demo|Home)\/.+\.bin$/i.test(parts.join('/')) ||
+        parts.some((part) => !part || part === '.' || part === '..' || /[\/\\]/.test(part))) return null;
+    return wrenRoot + 'downloads/' + parts.map(encodeURIComponent).join('/');
+  } catch {
+    return null;
+  }
+}
+
 function key(value) {
   try {
     return decodeURIComponent(value).replace(/[<>:"/\\|?*]/g, '').replaceAll(' ', '-').toLowerCase();
@@ -50,6 +67,13 @@ export function rewriteDocumentationLinks(html, routes, codePages = new Map(), c
     if (!href) return link;
     const address = URL.parse((href[1] ?? href[2]).replaceAll('&amp;', '&'), origin);
     if (!address) return link;
+    const firmwareDownload = wrenFirmwareDownload(address);
+    if (firmwareDownload) {
+      count++;
+      return link.replace(/^(<a\b[^>]*?)>/i, (_, tag) => tag
+        .replace(/\bhref=(?:"[^"]*"|'[^']*')/i, 'href="' + firmwareDownload + '"')
+        .replace(/\s+(?:target|rel)=(?:"[^"]*"|'[^']*')/gi, '') + ' download>');
+    }
     let target;
     if (/^(?:www\.)?ditronix\.net$/i.test(address.hostname)) {
       if (/^\/pages\/github\/?$/i.test(address.pathname)) target = '/repositories.html';

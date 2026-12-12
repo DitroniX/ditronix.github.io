@@ -28,7 +28,8 @@ body { margin: 0; }
 }
 .project-shop-links a:hover { text-decoration: underline; }
 @media (max-width: 48rem) {
-  .project-shop-links { flex-basis: 100%; }
+  .project-shop-links { flex-basis: 100%; flex-wrap: nowrap; }
+  .project-shop-links a { flex: 1 1 auto; justify-content: center; padding-inline: .35rem; text-align: center; }
 }
 .site-header nav > :is(ditronix-theme, .document-share-tools) { margin-inline-start: auto; }
 .site-logo { display: inline-flex; align-items: center; }

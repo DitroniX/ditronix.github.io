@@ -51,7 +51,7 @@ html[data-theme="dark"] #repository-directory {
 }
 #repository-directory .site-search-panel__stats {
   display: block;
-  min-height: 1lh;
+  min-height: 2lh;
 }
 @media (max-width: 57.99rem) {
   #repository-directory .site-search-panel__stats { min-height: 3lh; }

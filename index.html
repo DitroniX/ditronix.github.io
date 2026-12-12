@@ -29,6 +29,17 @@
     @media (max-width: 42rem) {
       .project-card nav { gap: .2rem; }
     }
+    .project-card nav a[href^="https://github.com/DitroniX/"]::before {
+      content: "";
+      flex: 0 0 .875rem;
+      height: .875rem;
+      background-color: currentColor;
+      mask: url("/assets/github-mark.svg") center / contain no-repeat;
+    }
+    @media (max-width: 21rem) {
+      .site > main:has(.project-grid) { padding-inline: .5rem; }
+      .project-card { padding-inline: .55rem; }
+    }
     .project-card nav a:first-child { background: #110548; color: #fff; }
     .project-card nav a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #6a3ba3; outline-offset: 4px; }
@@ -77,10 +88,7 @@
               <a href="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/documentation.html" aria-label="WREN C5 public Wiki" data-public-wiki>Wiki</a>
               <a href="WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">Brochure</a>
               <a href="/code/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/">Code docs</a>
-              <a href="https://github.com/DitroniX/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation" target="_blank" rel="noopener" aria-label="WREN C5 GitHub repository (opens in a new tab)">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.5-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.05 1.22.82 1.22.82.71 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.58.82-2.15-.08-.2-.36-1.01.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.57.82 1.28.82 2.15 0 3.06-1.87 3.74-3.65 3.94.29.25.55.74.55 1.49v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-                GitHub
-              </a>
+              <a href="https://github.com/DitroniX/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation" target="_blank" rel="noopener" aria-label="WREN C5 GitHub repository (opens in a new tab)">GitHub</a>
             </nav>
           </article>
         </div>

@@ -153,18 +153,42 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
 
   const jobs = [];
+  const markdownByUrl = new Map();
+  const readMarkdown = (url) => {
+    if (!markdownByUrl.has(url.href)) markdownByUrl.set(url.href, loadReadme(url).catch((error) => {
+      console.warn(error.message + '; retaining the GitHub link.');
+      return '';
+    }));
+    return markdownByUrl.get(url.href);
+  };
+  const descriptionsByUrl = new Map();
+  const exampleDescriptions = (url) => {
+    if (!descriptionsByUrl.has(url.href)) descriptionsByUrl.set(url.href, readMarkdown(url).then((markdown) => {
+      const descriptions = new Map();
+      for (const table of new Marked().lexer(markdown)) {
+        if (table.type !== 'table' || !/^example(?: or folder)?$/i.test(table.header[0]?.text.trim()) ||
+            !/^(?:what it provides|description)$/i.test(table.header[1]?.text.trim())) continue;
+        for (const [example, description] of table.rows) {
+          const link = example.tokens.find(({ type }) => type === 'link');
+          const destination = link && URL.parse(link.href, url);
+          if (!destination || destination.origin !== url.origin || !description.text.trim()) continue;
+          const address = decodePath(destination.pathname);
+          const key = readmeName.test(path.posix.basename(address))
+            ? path.posix.dirname(address) + '/' : address.replace(/\/?$/, '/');
+          descriptions.set(key, description.text.trim());
+        }
+      }
+      return descriptions;
+    }));
+    return descriptionsByUrl.get(url.href);
+  };
   const renderPublishedReadme = async (repo, branch, folders, file, route) => {
     if (!live || !file) return '';
     const branchRoot = raw + repo + '/' + encodePath(branch) + '/';
     const source = new URL(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file));
     const url = new URL(encodePath(file), branchRoot);
-    let markdown;
-    try {
-      markdown = await loadReadme(url);
-    } catch (error) {
-      console.warn(error.message + '; retaining the GitHub link.');
-      return '';
-    }
+    const markdown = await readMarkdown(url);
+    if (!markdown) return '';
     const body = renderReadme(markdown, branchRoot, file, folders, repo);
     if (body.trim()) {
       const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16000);
@@ -245,6 +269,17 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
         const body = await renderPublishedReadme(repo, branch, folders, file, route);
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
+        const parent = path.posix.dirname(folder);
+        const parentReadme = readmes.get('/DitroniX/' + repo + '/blob/' + branch + '/' + parent);
+        let overview = '';
+        if (live && parentReadme) {
+          const rawFolder = raw + repo + '/' + encodePath(branch) + '/';
+          const indexUrl = new URL(encodePath(parent) + '/' + parentReadme, rawFolder);
+          const descriptions = await exampleDescriptions(indexUrl);
+          const destination = new URL(encodePath(folder) + '/', rawFolder);
+          const description = descriptions.get(decodePath(destination.pathname));
+          if (description) overview = '<p>' + escape(description) + '</p>';
+        }
         const exampleFiles = examples.get(key) ?? [];
         const pilot = live && docs === '/projects/espkite/' && folder === 'Code/Arduino/ADC_DCV_Test'
           ? exampleFiles.find(({ name }) => name === 'ADC_DCV_Test.ino') : undefined;
@@ -269,7 +304,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
             await mkdir(path.dirname(output), { recursive: true });
             await writeFile(output, bytes);
             await writePage(preview, pilot.name,
-              '<p><a href="' + escape(download) + '" download="' + escape(pilot.name) + '">Download .ino</a> · ' +
+              overview + '<p><a href="' + escape(download) + '" download="' + escape(pilot.name) + '">Download .ino</a> · ' +
               pageLink(pilot.href, 'View on GitHub') + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
               '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>', codeSidebar(folder));
             routes.push(preview);
@@ -283,7 +318,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const index = documents && !hasSourceIndex ? resourceSections(resourceKind(folder), documents) : '';
         const footer = documents && !body.includes('STEM technology for the community')
           ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
-        await writePage(route, project + ' · ' + folder, introductory + body + index + links + files + footer, codeSidebar(folder));
+        await writePage(route, project + ' · ' + folder, overview + introductory + body + index + links + files + footer, codeSidebar(folder));
       });
     }
   }

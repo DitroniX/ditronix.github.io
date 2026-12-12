@@ -24,7 +24,7 @@ export function extractDirectory(html) {
       throw new Error('Unexpected markup in a repository card');
     }
     return card
-      .replace(/<a href="\/[^"]+" data-readme-source="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"/g,
+      .replace(/<a href="\/[^"]+" data-(?:readme|example)-source="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"/g,
         '<a href="$1" target="_blank" rel="noopener noreferrer"')
       .replace(/<a href="\/[^"]+" data-code-source="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/tree\/[^"<>\s]+)"([^>]*)>Code Docs<\/a>/g,
         '<a href="$1" target="_blank" rel="noopener noreferrer"$2>Code</a>')

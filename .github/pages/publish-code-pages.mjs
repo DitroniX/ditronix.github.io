@@ -14,6 +14,7 @@ const escape = (value) => value.replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
 const pageLink = (url, text) => '<a href="' + escape(url) + '">' + escape(text) + '</a>';
+const sourceLink = (url, text) => '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(text) + '</a>';
 const list = (items) => '<ul>' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul>';
 const folderRoute = (repo, folder = '') => '/code/' + encodeURIComponent(repo) + '/' + (folder ? encodePath(folder) + '/' : '');
 const validFolder = (folder) => folder.split('/').every((part) => part && part !== '.' && part !== '..' && !part.includes('\\'));
@@ -121,6 +122,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   const routes = ['/code/'];
   const catalogue = [];
   const publishedReadmes = new Map();
+  const publishedSketches = new Map();
   const readmes = new Map();
   const examples = new Map();
   const resources = new Map();
@@ -280,38 +282,44 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           const description = descriptions.get(decodePath(destination.pathname));
           if (description) overview = '<p>' + escape(description) + '</p>';
         }
-        const exampleFiles = examples.get(key) ?? [];
-        const pilot = live && docs === '/projects/espkite/' && folder === 'Code/Arduino/ADC_DCV_Test'
-          ? exampleFiles.find(({ name }) => name === 'ADC_DCV_Test.ino') : undefined;
-        let preview;
-        if (pilot) {
-          const url = raw + repo + '/' + encodePath(branch) + '/' + encodePath(folder + '/' + pilot.name);
+        const fileLinks = [];
+        for (const example of examples.get(key) ?? []) {
+          const { href, name } = example;
+          const fallback = () => fileLinks.push(sourceLink(href, name));
+          if (!live || !/^[^/\\]+\.ino$/i.test(name)) {
+            fallback();
+            continue;
+          }
+          const url = raw + repo + '/' + encodePath(branch) + '/' + encodePath(folder + '/' + name);
           let bytes;
           let sketch;
           try {
             const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
             if (!response.ok) throw new Error('HTTP ' + response.status);
             bytes = new Uint8Array(await response.arrayBuffer());
-            if (!bytes.length || bytes.length > 128_000 || bytes.includes(0)) throw new Error('Unexpected sketch format');
+            if (!bytes.length || bytes.length > 1_000_000 || bytes.includes(0)) throw new Error('Unexpected sketch format');
             sketch = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
           } catch (error) {
-            console.warn('Could not read ESPKite example preview: ' + error.message + '; retaining the GitHub link.');
+            console.warn('Could not read Arduino sketch ' + url + ': ' + error.message + '; retaining the GitHub link.');
+            fallback();
+            continue;
           }
-          if (sketch) {
-            preview = route + 'sketch/';
-            const download = route + encodePath(pilot.name);
-            const output = path.join(site, decodeURIComponent(download));
-            await mkdir(path.dirname(output), { recursive: true });
-            await writeFile(output, bytes);
-            await writePage(preview, pilot.name,
-              overview + '<p><a href="' + escape(download) + '" download="' + escape(pilot.name) + '">Download .ino</a> · ' +
-              pageLink(pilot.href, 'View on GitHub') + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
-              '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>', codeSidebar(folder));
-            routes.push(preview);
-          }
+          const originalPilot = repo === 'ESPKite-ESP32-C6-SX1262-LoRa-RS485-60V-Relay' &&
+            folder === 'Code/Arduino/ADC_DCV_Test' && name === 'ADC_DCV_Test.ino';
+          const preview = originalPilot ? route + 'sketch/' : route + '_sketches/' + encodeURIComponent(name) + '/';
+          const download = (originalPilot ? route : preview) + encodeURIComponent(name);
+          const output = path.join(site, decodeURIComponent(download));
+          await mkdir(path.dirname(output), { recursive: true });
+          await writeFile(output, bytes);
+          await writePage(preview, name,
+            overview + '<p><a href="' + escape(download) + '" download="' + escape(name) + '">Download .ino</a> · ' +
+            sourceLink(href, 'View on GitHub') + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
+            '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>', codeSidebar(folder));
+          fileLinks.push(pageLink(preview, name));
+          routes.push(preview);
+          publishedSketches.set(decodePath(new URL(href).pathname), preview);
         }
-        const files = exampleFiles.length ? '<h2>Example files</h2>' + list(exampleFiles.map((example) =>
-          pageLink(example === pilot && preview ? preview : example.href, example.name))) : '';
+        const files = fileLinks.length ? '<h2>Example files</h2>' + list(fileLinks) : '';
         const documents = projectResources.get(folder);
         const sourceKey = file && '/DitroniX/' + repo + '/blob/' + branch + '/' + file;
         const hasSourceIndex = publishedReadmes.get(sourceKey)?.resourceGuide || (aqil && body.trim());
@@ -328,5 +336,5 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
   await writePage('/code/', 'Code documentation', list(catalogue));
   console.log('Published ' + routes.length + ' code documentation and folder pages.');
-  return { routes, publishedReadmes };
+  return { routes, publishedReadmes, publishedSketches };
 }

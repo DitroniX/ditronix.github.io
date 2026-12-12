@@ -7,7 +7,7 @@
 body { margin: 0; }
 .site-header, main {
   box-sizing: border-box;
-  width: min(calc(100% - 2rem), var(--ditronix-document-width, 76rem));
+  width: min(calc(100% - var(--ditronix-document-gutters, 2rem)), var(--ditronix-document-width, 90rem));
   margin-inline: auto;
   padding: 1rem clamp(1rem, 4vw, 2.5rem);
 }
@@ -35,6 +35,6 @@ th, td { border: 1px solid #d7c9e2; padding: .4rem .6rem; text-align: start; }
 .wiki-layout aside ul { padding-inline-start: 1.1rem; }
 .wiki-layout aside a[aria-current="page"] { font-weight: 700; }
 @media (min-width: 52rem) {
-  .wiki-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+  .wiki-layout { grid-template-columns: clamp(15rem, 2rem + 25vw, 22rem) minmax(0, 1fr); }
   .wiki-layout aside { border-inline-end: 1px solid #d7c9e2; padding-inline-end: 1rem; }
 }

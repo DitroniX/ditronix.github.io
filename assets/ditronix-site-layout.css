@@ -1,6 +1,6 @@
 :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #241841; background: #cbc7d5; }
 body { margin: 0; }
-.site { width: min(calc(100% - 2rem), var(--ditronix-document-width, 76rem)); margin-inline: auto; --ditronix-footer-width: 100%; }
+.site { width: min(calc(100% - var(--ditronix-document-gutters, 2rem)), var(--ditronix-document-width, 90rem)); margin-inline: auto; --ditronix-footer-width: 100%; }
 .site > header { background: var(--ditronix-bar-background); color: #fff; border-radius: 0 0 .75rem .75rem; overflow: hidden; }
 .brand { display: grid; grid-template-columns: minmax(0,14rem) auto minmax(0,1fr); grid-template-areas: "logo shop theme" "logo shop tagline"; gap: .5rem 1.25rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); }
 .brand > a:first-child { grid-area: logo; align-self: start; min-inline-size: 0; }

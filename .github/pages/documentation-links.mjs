@@ -35,9 +35,11 @@ export async function addWrenRoutes(routes) {
     const response = await fetch(origin + wrenRoot + 'sitemap.xml', { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const pages = new Map();
+    const paths = [];
     for (const [, href] of (await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)) {
       const url = URL.parse(href.replaceAll('&amp;', '&'));
       if (url?.origin !== origin || !url.pathname.startsWith(wrenRoot)) continue;
+      paths.push(url.pathname);
       const filename = url.pathname.slice(wrenRoot.length);
       if (/^[^/]+\.html$/i.test(filename) && filename !== 'sitemap.html') {
         pages.set(key(filename.slice(0, -5)), url.pathname);
@@ -47,8 +49,10 @@ export async function addWrenRoutes(routes) {
       pages.set('home', pages.get('documentation'));
       routes.set(wrenRepo.toLowerCase(), pages);
     }
+    return paths;
   } catch (error) {
     console.warn('WREN links will keep their Wiki fallback: ' + error.message);
+    return [];
   }
 }
 

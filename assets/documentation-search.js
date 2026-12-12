@@ -1,44 +1,12 @@
-import { countPublishedDocumentation } from './documentation-totals.js';
-
 const form = document.querySelector('.documentation-search form');
 const input = form.querySelector('input');
 const clear = form.querySelector('button');
 const status = form.querySelector('[data-search-status]');
 const results = form.querySelector('ul');
 const endpoints = [...document.querySelectorAll('[data-search-index]')].map((card) => card.dataset.searchIndex);
-const libraryCounts = form.querySelector('[data-library-counts]');
 const resultLimit = 8;
 let catalogRequest;
 let revision = 0;
-
-async function showLibraryCounts() {
-  const projectSitemaps = new Set(['/sitemap.xml']);
-  for (const endpoint of endpoints) {
-    const index = new URL(endpoint, location.href);
-    if (!index.pathname.startsWith('/projects/')) projectSitemaps.add(new URL('sitemap.xml', index).pathname);
-  }
-  const sitemaps = await Promise.all([...projectSitemaps].map(async (path) => {
-    const response = await fetch(path, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error('Documentation sitemap unavailable');
-    return new DOMParser().parseFromString(await response.text(), 'text/xml');
-  }));
-  const { brochures, documentationPages } = countPublishedDocumentation(sitemaps);
-  const { wikiPages, codeFolders, codeExamples, repositoryPdfs } = libraryCounts.dataset;
-  const totals = [
-    [endpoints.length, 'project', 'projects'],
-    [documentationPages, 'documentation page', 'documentation pages'],
-    [brochures, 'brochure', 'brochures'],
-    ...(repositoryPdfs === undefined ? [] : [[Number(repositoryPdfs), 'PDF document', 'PDF documents']]),
-    ...(wikiPages === undefined ? [] : [[Number(wikiPages), 'wiki page', 'wiki pages']]),
-    ...(codeFolders === undefined ? [] : [[Number(codeFolders), 'code folder', 'code folders']]),
-    ...(codeExamples === undefined ? [] : [[Number(codeExamples), 'code example', 'code examples']]),
-  ];
-  libraryCounts.replaceChildren(...totals.flatMap(([count, singular, plural], index) => {
-    const number = document.createElement('strong');
-    number.textContent = new Intl.NumberFormat('en-GB').format(count);
-    return [index ? ' · ' : '', number, ' ' + (count === 1 ? singular : plural)];
-  }));
-}
 
 function normalize(value) {
   return value.normalize('NFKD').toLowerCase()
@@ -138,4 +106,3 @@ form.addEventListener('submit', (event) => {
   results.querySelector('a')?.focus();
 });
 addEventListener('pageshow', updateSearch);
-showLibraryCounts().catch(() => { /* Keep the descriptive summary if a sitemap is unavailable. */ });

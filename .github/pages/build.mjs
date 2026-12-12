@@ -404,6 +404,22 @@ for (const result of publishedProjects) {
 if (imageErrors.length) throw new Error('Broken Wiki images:\n' + imageErrors.sort().join('\n'));
 console.log('Linked ' + directImages.size + ' GitHub images directly, avoiding ' +
   (avoidedImageBytes / 1_000_000).toFixed(1) + ' MB in the Pages upload.');
+const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
+const wrenPaths = wikiRoot ? [] : await addWrenRoutes(publicWikiRoutes);
+const publishedPaths = [...new Set([...sitemap, ...wrenPaths])].filter((pathname) =>
+  pathname !== '/' && pathname !== '/repositories.html' && !pathname.endsWith('/sitemap.html'));
+const brochureTotal = publishedPaths.filter((pathname) => /\.pdf$/i.test(pathname)).length;
+const countFormat = new Intl.NumberFormat('en-GB');
+const librarySummary = [
+  [[...publicDirectory.matchAll(directoryCardPattern)].length, 'project'],
+  [publishedPaths.length - brochureTotal, 'documentation page'],
+  [brochureTotal, 'brochure'],
+  [repositoryPdfTotal, 'PDF document'],
+  [wikiPageTotal, 'wiki page'],
+  [codeFolderTotal, 'code folder'],
+  [codeExampleTotal, 'code example'],
+].map(([count, label]) => '<strong>' + countFormat.format(count) + '</strong> ' + label + (count === 1 ? '' : 's')).join(' · ');
+
 const trailingFamilies = [holdFamily, archiveFamily];
 for (const [file, sections] of [
   ['index.html', [...cardGroups].sort(([a], [b]) => trailingFamilies.indexOf(a) - trailingFamilies.indexOf(b)).flatMap(([family, cards]) => {
@@ -422,9 +438,7 @@ for (const [file, sections] of [
   const motorControllers = /<!-- MOTOR CONTROLLERS START -->([\s\S]*?)<!-- MOTOR CONTROLLERS END -->/;
   const motorSection = template.match(motorControllers)?.[1] ?? '';
   await writeFile(target, template.replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'DitroniX Project Documentation'))
-    .replace('data-library-counts', () => 'data-library-counts data-wiki-pages="' + wikiPageTotal +
-      '" data-code-folders="' + codeFolderTotal +
-      '" data-code-examples="' + codeExampleTotal + '" data-repository-pdfs="' + repositoryPdfTotal + '"')
+    .replace('<!-- LIBRARY SUMMARY -->', librarySummary)
     .replace(motorControllers, '').replace('<!-- PROJECTS -->',
     () => sections.join('\n').replace('<!-- MOTOR CONTROLLERS -->', () => motorSection)));
 }
@@ -452,6 +466,7 @@ const directoryPage = path.join(site, 'repositories.html');
 const directoryTemplate = await readFile(directoryPage, 'utf8');
 await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
+  .replace('<!-- LIBRARY SUMMARY -->', librarySummary)
   .replace('<!-- REPOSITORY INVENTORY -->', () => markedDirectory.replace(
     /<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g,
     (anchor, href, attributes) => {
@@ -465,11 +480,9 @@ await writeFile(directoryPage, directoryTemplate
         '" data-readme-text="' + escape(encodeURIComponent(readme.text.toWellFormed())) + '"' + localAttributes + '>';
     })));
 
-const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));
 const wikiOutputFiles = new Map(publishedProjects.filter(({ brochureOnly }) => !brochureOnly)
   .flatMap(({ route, pages }) => [...pages].filter(([name]) => name !== 'Home')
     .map(([, href]) => [decode(route + href), decode(route + href) + '.html'])));
-if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
 const codeFiles = new Map([...publishedExamples].map(([source, route]) => {
   const [, , repo, , ...file] = source.split('/');

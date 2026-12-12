@@ -1,12 +1,10 @@
-import { countPublishedDocumentation } from './documentation-totals.js';
-
 const root = document.querySelector('#repository-directory');
 
 function initialize() {
   const filter = root.querySelector('.ditronix-doc-filter');
   const search = filter?.querySelector('.ditronix-doc-filter__search');
   const projects = [...root.querySelectorAll('.ditronix-doc-project')];
-  if (!search || !projects.length || !search.hidden) return;
+  if (!search || !projects.length) return;
   const repositoryActions = projects.flatMap((project) => {
     const repository = project.querySelector('[data-github-repository]') ??
       [...project.querySelectorAll('a.ditronix-support-contact')].find((anchor) => anchor.textContent.trim() === 'Repository');
@@ -21,6 +19,7 @@ function initialize() {
   const input = filter.querySelector('input');
   const clear = filter.querySelector('button');
   const status = filter.querySelector('[role="status"]');
+  const initialSummary = [...status.childNodes];
   const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const results = root.querySelector('[aria-label="PDF search results"]');
   const resultsList = results.querySelector('ul');
@@ -105,20 +104,6 @@ function initialize() {
     }
   }
 
-  const wikiTotal = documents.filter((item) => item.type === 'Wiki page').length;
-  const exampleTotal = documents.filter((item) => item.type === 'Code example').length;
-  let publishedCounts;
-  const librarySummary = () => [
-    entries.length + (entries.length === 1 ? ' project' : ' projects'),
-    ...(publishedCounts ? [
-      publishedCounts.documentationPages + (publishedCounts.documentationPages === 1 ? ' documentation page' : ' documentation pages'),
-      publishedCounts.brochures + (publishedCounts.brochures === 1 ? ' brochure' : ' brochures'),
-    ] : []),
-    pdfs.size + (pdfs.size === 1 ? ' PDF document' : ' PDF documents'),
-    wikiTotal + ' wiki pages',
-    codeFolders.length + ' code folders',
-    exampleTotal + ' code examples',
-  ].join(' · ');
   function update() {
     const terms = normalize(input.value).split(' ').filter((term) => term && term !== 'and' && term !== 'or');
     const projectNames = new Set(entries.map(({ title }) => title.split(' ')[0]));
@@ -248,11 +233,13 @@ function initialize() {
     }
     const folderCount = matchingFolders.length;
     if (folderCount) summary.push(folderCount + (folderCount === 1 ? ' code folder' : ' code folders'));
-    const message = !terms.length
-      ? librarySummary()
-      : visible || matches.length || matchingDocuments.length || folderCount
-        ? summary.join(' · ')
-        : 'No matching repositories, documents or code folders.';
+    if (!terms.length) {
+      status.replaceChildren(...initialSummary);
+      return;
+    }
+    const message = visible || matches.length || matchingDocuments.length || folderCount
+      ? summary.join(' · ')
+      : 'No matching repositories, documents or code folders.';
     const parts = message.split(/(\d+)/).filter(Boolean);
     status.replaceChildren(...parts.map((part) => {
       if (!/^\d+$/.test(part)) return document.createTextNode(part);
@@ -275,10 +262,6 @@ function initialize() {
       loadPage('/sitemap.xml', 'text/xml'),
       loadPage(wren + 'sitemap.xml', 'text/xml'),
     ]);
-    if (sitemaps.every(({ status }) => status === 'fulfilled')) {
-      publishedCounts = countPublishedDocumentation(sitemaps.map(({ value }) => value));
-      if (!input.value.trim()) update();
-    }
     if (directory.status !== 'fulfilled') return;
 
     const repositories = new Map();
@@ -366,7 +349,6 @@ function initialize() {
     }
   });
   update();
-  search.hidden = false;
 }
 
 initialize();

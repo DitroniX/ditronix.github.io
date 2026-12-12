@@ -44,24 +44,6 @@ html[data-theme="dark"] #repository-directory {
 .ditronix-pdf-results li + li { margin-block-start: .45rem; }
 .ditronix-pdf-results small { display: block; }
 #repository-directory [hidden] { display: none; }
-/* Preserve the search card geometry while the directory index initializes. */
-#repository-directory .ditronix-doc-filter__search[hidden] {
-  display: block;
-  visibility: hidden;
-}
-#repository-directory .site-search-panel__stats {
-  display: block;
-  min-height: 2lh;
-}
-@media (max-width: 57.99rem) {
-  #repository-directory .site-search-panel__stats { min-height: 3lh; }
-}
-@media (max-width: 42rem) {
-  #repository-directory .site-search-panel__stats { min-height: 4lh; }
-}
-@media (max-width: 22rem) {
-  #repository-directory .site-search-panel__stats { min-height: 5lh; }
-}
 @media (min-width: 58rem) {
   .ditronix-doc-results--searching .ditronix-doc-results__columns:has(> :first-child:not([hidden])):has(> :last-child:not([hidden])) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

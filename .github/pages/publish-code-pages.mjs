@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Marked } from 'marked';
 import { resourceKind } from './scan-repository-directory.mjs';
+import { publishPlatformIOArchives } from './platformio-projects.mjs';
 
 const github = 'https://github.com/DitroniX/';
 const raw = 'https://raw.githubusercontent.com/DitroniX/';
@@ -122,7 +123,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   const routes = ['/code/'];
   const catalogue = [];
   const publishedReadmes = new Map();
-  const publishedSketches = new Map();
+  const publishedExamples = new Map();
   const readmes = new Map();
   const examples = new Map();
   const resources = new Map();
@@ -216,6 +217,12 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     const projectResources = resources.get(repo) ?? new Map();
     const folders = new Set([...paths, ...projectResources.keys()].filter(validFolder));
     if (!folders.size) continue;
+    const platformio = new Map([...folders].filter((folder) =>
+      examples.get('/DitroniX/' + repo + '/blob/' + branch + '/' + folder)
+        ?.some(({ name }) => name.toLowerCase() === 'platformio.ini'))
+      .map((folder) => [folder, { route: folderRoute(repo, folder) }]));
+    const platformioFolders = [...platformio.keys()].sort((a, b) => b.length - a.length);
+    const platformioReady = live && platformio.size ? publishPlatformIOArchives(repo, branch, platformio, site) : null;
     const repoRoute = folderRoute(repo);
     const indexLabel = project + (paths.length ? ' code index' : ' document index');
     const children = new Map();
@@ -283,16 +290,23 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           if (description) overview = '<p>' + escape(description) + '</p>';
         }
         const exampleFiles = examples.get(key) ?? [];
+        const projectFolder = platformioFolders.find((root) => folder === root || folder.startsWith(root + '/'));
+        const platformioProject = platformio.get(projectFolder);
+        if (platformioProject) await platformioReady;
+        const archive = folder === projectFolder && platformioProject?.archive
+          ? '<p><a href="' + escape(platformioProject.archive) + '" download>Download PlatformIO project (ZIP)</a></p>' : '';
         const fileLinks = [];
         let inlineSketch = '';
         for (const example of exampleFiles) {
           const { href, name } = example;
           const fallback = () => fileLinks.push(sourceLink(href, name));
-          if (!live || !/^[^/\\]+\.ino$/i.test(name)) {
+          const arduino = /\.ino$/i.test(name);
+          if (!live || (!arduino && !platformioProject) || /[/\\]/.test(name)) {
             fallback();
             continue;
           }
-          const url = raw + repo + '/' + encodePath(branch) + '/' + encodePath(folder + '/' + name);
+          const revision = platformioProject?.revision ?? branch;
+          const url = raw + repo + '/' + encodePath(revision) + '/' + encodePath(folder + '/' + name);
           let bytes;
           let sketch;
           let displayNote = '';
@@ -316,24 +330,26 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           }
           const originalPilot = repo === 'ESPKite-ESP32-C6-SX1262-LoRa-RS485-60V-Relay' &&
             folder === 'Code/Arduino/ADC_DCV_Test' && name === 'ADC_DCV_Test.ino';
-          const preview = originalPilot ? route + 'sketch/' : route + '_sketches/' + encodeURIComponent(name) + '/';
+          const preview = originalPilot ? route + 'sketch/'
+            : route + (arduino ? '_sketches/' : '_files/') + encodeURIComponent(name) + '/';
           const download = (originalPilot ? route : preview) + encodeURIComponent(name);
           const output = path.join(site, decodeURIComponent(download));
           await mkdir(path.dirname(output), { recursive: true });
           await writeFile(output, bytes);
-          const actions = '<a href="' + escape(download) + '" download="' + escape(name) + '">Download .ino</a> · ' +
+          const downloadLabel = arduino ? 'Download .ino' : 'Download ' + name;
+          const actions = '<a href="' + escape(download) + '" download="' + escape(name) + '">' + escape(downloadLabel) + '</a> · ' +
             sourceLink(href, 'View on GitHub');
           const code = displayNote + '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>';
           await writePage(preview, name,
             overview + '<p>' + actions + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
             code, codeSidebar(folder));
-          if (exampleFiles.length === 1) {
+          if (arduino && exampleFiles.length === 1) {
             inlineSketch = '<section><h2>' + escape(name) + '</h2><p>' + actions + '</p>' + code + '</section>';
           } else {
             fileLinks.push(pageLink(preview, name));
           }
           routes.push(preview);
-          publishedSketches.set(decodePath(new URL(href).pathname), preview);
+          publishedExamples.set(decodePath(new URL(href).pathname), preview);
         }
         const files = fileLinks.length ? '<h2>Example files</h2>' + list(fileLinks) : '';
         const documents = projectResources.get(folder);
@@ -342,7 +358,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const index = documents && !hasSourceIndex ? resourceSections(resourceKind(folder), documents) : '';
         const footer = documents && !body.includes('STEM technology for the community')
           ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
-        await writePage(route, project + ' · ' + folder, overview + introductory + inlineSketch + body + index + links + files + footer, codeSidebar(folder));
+        await writePage(route, project + ' · ' + folder, overview + archive + introductory + inlineSketch + body + index + links + files + footer, codeSidebar(folder));
       });
     }
   }
@@ -352,5 +368,5 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
   await writePage('/code/', 'Code documentation', list(catalogue));
   console.log('Published ' + routes.length + ' code documentation and folder pages.');
-  return { routes, publishedReadmes, publishedSketches };
+  return { routes, publishedReadmes, publishedExamples };
 }

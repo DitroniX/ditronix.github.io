@@ -15,7 +15,7 @@ export function resourceKind(folder) {
   if (/^data[ -]?sheets?(?: and information)?$/i.test(folder)) return 'datasheets';
   return null;
 }
-const codeSource = /\.(?:ino|pde|c|cc|cpp|h|hpp|py|ulp|asm|bas|lua|js|mjs|ts|java|kt|sh|ps1|yaml|yml)$/i;
+const codeSource = /\.(?:ino|pde|c|cc|cpp|cxx|h|hpp|hxx|py|ulp|asm|s|ld|bas|lua|js|mjs|ts|java|kt|sh|ps1|yaml|yml)$|(?:^|\/)platformio\.ini$/i;
 const conventionalCodeRoot = /^(?:code|examples|arduino(?:ide)?|platformio|freertos|firmware|sdk|src)$/i;
 const codeRoots = { Eagle: ['Files/User Language Programs (ulp)'], 'Home-Assistant-Dev': ['components', 'YAML Examples'] };
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);

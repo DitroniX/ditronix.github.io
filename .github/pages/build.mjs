@@ -327,7 +327,7 @@ const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
 const projectNames = new Map(publishedProjects.map(({ repo, project }) => [repo, project]));
 codeProjectRoutes.set(wrenRepo, '/' + wrenRepo + '/documentation.html');
 projectNames.set(wrenRepo, 'WREN C5');
-const { routes: codeRoutes, publishedReadmes, publishedSketches } = await publishCodePages({
+const { routes: codeRoutes, publishedReadmes, publishedExamples } = await publishCodePages({
   site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
   projectNames,
 });
@@ -414,10 +414,10 @@ await writeFile(directoryPage, directoryTemplate
     (anchor, href, attributes) => {
       const sourcePath = decode(new URL(href).pathname);
       const readme = publishedReadmes.get(sourcePath);
-      const sketch = publishedSketches.get(sourcePath);
-      if (!readme && !sketch) return anchor;
+      const example = publishedExamples.get(sourcePath);
+      if (!readme && !example) return anchor;
       const localAttributes = attributes.replace(/\s+(?:target|rel)="[^"]*"/g, '');
-      if (sketch) return '<a href="' + escape(sketch) + '" data-example-source="' + escape(href) + '"' + localAttributes + '>';
+      if (example) return '<a href="' + escape(example) + '" data-example-source="' + escape(href) + '"' + localAttributes + '>';
       return '<a href="' + escape(readme.route) + '" data-readme-source="' + escape(href) +
         '" data-readme-text="' + escape(encodeURIComponent(readme.text.toWellFormed())) + '"' + localAttributes + '>';
     })));

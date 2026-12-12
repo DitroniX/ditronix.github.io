@@ -7,7 +7,7 @@
   ["ipem-pihat", "IPEM PiHat", "Energy Monitors", "Raspberry Pi HAT for mains power and energy monitoring.", "IPEM-PiHat-IoT-Power-Energy-Monitor"],
   ["espranger", "ESPRanger", "LoRa and Remote I/O", "LoRa, GNSS, motion sensing and RS-485.", "ESPRanger-LoRa-GNSS-GPS-IMU-RS485-60V"],
   ["espknack", "ESPKnack", "LoRa and Remote I/O", "LoRa, isolated interfaces and relay control.", "ESPKnack-LoRa-Isolated-I-Os-RS485-5-60V-4-20mA-Relays-DIN"],
-  ["espkite", "ESPKite", "LoRa and Remote I/O", "LoRa and RS-485 control with relay outputs.", "ESPKite-ESP32-C6-SX1262-LoRa-RS485-60V-Relays"],
+  ["espkite", "ESPKite", "LoRa and Remote I/O", "LoRa and RS-485 control with relay outputs.", "ESPKite-ESP32-C6-SX1262-LoRa-RS485-60V-Relay"],
   ["espuno-pi-zero", "ESPuno Pi Zero", "Raspberry Pi and Pi Zero Boards", "ESP32-C6 controller in a Raspberry Pi Zero form factor.", "ESPuno-Pi-Zero_WiFi-BT-Zigbee-Thread-60V"],
   ["pgez", "PGEZ", "Raspberry Pi and Pi Zero Boards", "PCA9671 GPIO expansion for Raspberry Pi Zero.", "PGEZ-PCA9671-GPIO-Expander-Zero"],
   ["peps", "PEPS", "Raspberry Pi and Pi Zero Boards", "Raspberry Pi expansion-port status monitor.", "PEPS-Raspberry-Pi-Expansion-Port-Status"],

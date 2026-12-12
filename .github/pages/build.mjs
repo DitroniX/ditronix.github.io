@@ -209,7 +209,7 @@ async function renderProject([slug, project, family, description, repo, { archiv
   for (const [name, page] of [['Home', pages.get('Home')], ...[...pages].filter(([name]) => name !== 'Home')]) {
     const { contents, body } = await render(page.file);
     if (name === 'Home') homeImage ??= [...imageJobs.values()].find(({ blob }) =>
-      blob?.[2] === repo || (slug === 'espkite' && blob?.[2] === repo.slice(0, -1)))?.href;
+      blob?.[2] === repo || (slug === 'espkite' && blob?.[2] === repo + 's'))?.href;
     const title = contents.match(/^# (.+)$/m)?.[1].trim() ?? (name === 'Home' ? project : name.replaceAll('-', ' '));
     const url = route + (name === 'Home' ? '' : page.href);
     const navigation = '<aside aria-label="Wiki page tree"><details open><summary>Wiki pages</summary>' + customTree +
@@ -323,9 +323,13 @@ const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(
   .map(({ route, repo }) => [route, '/code/' + encodeURIComponent(repo) + '/']));
 const codeProjectRoutes = new Map(publishedProjects.map(({ repo, route, brochureOnly, brochure }) =>
   [repo, brochureOnly ? brochure : route]));
+const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
+const projectNames = new Map(publishedProjects.map(({ repo, project }) => [repo, project]));
+codeProjectRoutes.set(wrenRepo, '/' + wrenRepo + '/documentation.html');
+projectNames.set(wrenRepo, 'WREN C5');
 const { routes: codeRoutes, publishedReadmes } = await publishCodePages({
   site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
-  projectNames: new Map(publishedProjects.map(({ repo, project }) => [repo, project])),
+  projectNames,
 });
 sitemap.push(...codeRoutes);
 sitemapGroups.push('<section><h2><a href="/code/">Code documentation</a></h2></section>');
@@ -334,7 +338,7 @@ const storefrontProjects = publishedProjects.map(({ project, route, brochure, br
   documentation: brochureOnly ? null : origin + route,
   brochure: brochure ? origin + brochure : null,
 }));
-const wrenOverview = origin + '/WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation/';
+const wrenOverview = origin + '/' + wrenRepo + '/';
 storefrontProjects.push({ title: 'WREN C5', documentation: wrenOverview, brochure: wrenOverview });
 await writeFile(path.join(site, 'project-sitemap.json'), JSON.stringify(storefrontProjects));
 for (const result of publishedProjects) {

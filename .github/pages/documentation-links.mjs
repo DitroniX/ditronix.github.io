@@ -2,7 +2,7 @@ const origin = 'https://ditronix.github.io';
 const wrenRepo = 'WREN-Recliner-Linear-Motor-Controller-IoT-Home-Automation';
 const wrenRoot = '/' + wrenRepo + '/';
 const rename = new Map([
-  ['espkite-esp32-c6-sx1262-lora-rs485-60v-relay', 'espkite-esp32-c6-sx1262-lora-rs485-60v-relays'],
+  ['espkite-esp32-c6-sx1262-lora-rs485-60v-relays', 'espkite-esp32-c6-sx1262-lora-rs485-60v-relay'],
 ]);
 
 function key(value) {
@@ -62,7 +62,8 @@ export function rewriteDocumentationLinks(html, routes, codePages = new Map()) {
       const folder = address.pathname.match(/^\/DitroniX\/([^/]+)\/tree\/(?:main|master)\/(.+?)\/?$/i);
       if (folder && !/\b(?:github|source repository)\b/i.test(label)) {
         try {
-          const route = '/code/' + decodeURIComponent(folder[1] + '/' + folder[2]).toLowerCase() + '/';
+          const repo = folder[1].toLowerCase();
+          const route = '/code/' + (rename.get(repo) ?? repo) + '/' + decodeURIComponent(folder[2]).toLowerCase() + '/';
           target = codePages.get(route);
         } catch {
           // Leave malformed source URLs alone.

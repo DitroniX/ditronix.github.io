@@ -27,7 +27,7 @@ html[data-theme="dark"] .documentation-search { background: #282034; border-colo
 .documentation-search__library p { margin: 0; }
 @media (max-width: 36rem) {
   .documentation-search__actions { display: grid; }
-  .documentation-search__artwork { width: min(70%, 16rem); justify-self: end; }
+  .documentation-search__artwork { width: min(70%, 16rem); justify-self: center; }
 }
 .documentation-search [data-search-status] { margin: .5rem 0; }
 .documentation-search [data-search-status]:empty { display: none; }

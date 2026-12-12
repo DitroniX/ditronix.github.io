@@ -294,7 +294,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const platformioProject = platformio.get(projectFolder);
         if (platformioProject) await platformioReady;
         const archive = folder === projectFolder && platformioProject?.archive
-          ? '<p><a href="' + escape(platformioProject.archive) + '" download>Download PlatformIO project (ZIP)</a></p>' : '';
+          ? '<p><a class="code-download" href="' + escape(platformioProject.archive) + '" download>Download PlatformIO project (ZIP)</a></p>' : '';
         const fileLinks = [];
         let inlineSketch = '';
         for (const example of exampleFiles) {
@@ -337,14 +337,14 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           await mkdir(path.dirname(output), { recursive: true });
           await writeFile(output, bytes);
           const downloadLabel = arduino ? 'Download .ino' : 'Download ' + name;
-          const actions = '<a href="' + escape(download) + '" download="' + escape(name) + '">' + escape(downloadLabel) + '</a> · ' +
-            sourceLink(href, 'View on GitHub');
+          const actions = '<a class="code-download" href="' + escape(download) + '" download="' + escape(name) + '">' +
+            escape(downloadLabel) + '</a>' + sourceLink(href, 'View on GitHub');
           const code = displayNote + '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>';
           await writePage(preview, name,
-            overview + '<p>' + actions + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
+            overview + '<div class="code-actions">' + actions + pageLink(route, 'Back to example folder') + '</div>' +
             code, codeSidebar(folder));
           if (arduino && exampleFiles.length === 1) {
-            inlineSketch = '<section><h2>' + escape(name) + '</h2><p>' + actions + '</p>' + code + '</section>';
+            inlineSketch = '<section><h2>' + escape(name) + '</h2><div class="code-actions">' + actions + '</div>' + code + '</section>';
           } else {
             fileLinks.push(pageLink(preview, name));
           }

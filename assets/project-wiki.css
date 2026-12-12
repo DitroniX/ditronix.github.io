@@ -42,6 +42,27 @@ main { margin-block: 1rem; border: 1px solid #d7c9e2; border-radius: .75rem; bac
 img { max-width: 100%; height: auto; }
 pre, table { max-width: 100%; overflow-x: auto; }
 pre { padding: 1rem; background: #f4f0f7; }
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: 1rem;
+}
+.wiki-layout a.code-download {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: .4rem .75rem;
+  border: 1px solid #8f749e;
+  border-radius: .45rem;
+  background: var(--ditronix-button-background, #39274e);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.wiki-layout a.code-download:hover { text-decoration: underline; }
 table { display: block; border-collapse: collapse; }
 th, td { border: 1px solid #d7c9e2; padding: .4rem .6rem; text-align: start; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

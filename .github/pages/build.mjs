@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Marked } from 'marked';
 import { extractDirectory, repositoryInventory } from './repository-inventory.mjs';
 import { publishCodePages } from './publish-code-pages.mjs';
-import { addWrenRoutes, rewriteDocumentationLinks, wikiRoutes } from './documentation-links.mjs';
+import { addWrenRoutes, layoutDocumentationTables, rewriteDocumentationLinks, wikiRoutes } from './documentation-links.mjs';
 
 const origin = 'https://ditronix.github.io';
 const shopLinks = (await readFile('.github/pages/shop-links.html', 'utf8')).trim();
@@ -60,7 +60,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     projectBrand + '<div class="project-shop-links">' + shopLinks + '</div>' +
     '<a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
     '<div class="document-tools"><button class="document-print" type="button">Print</button><ditronix-theme></ditronix-theme></div></nav></header>' +
-    '<main class="wiki-layout">' + navigation + '<article>' + body + '</article>' +
+    '<main class="wiki-layout">' + navigation + '<article>' + layoutDocumentationTables(body) + '</article>' +
     '<footer class="document-print-footer"><a href="' + escape(origin + url) + '">' + escape(origin + url) +
     '</a><a href="https://ditronix.net/">ditronix.net</a></footer></main>' +
     '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js?v=files-nav" defer></script></body></html>';

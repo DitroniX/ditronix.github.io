@@ -59,6 +59,24 @@ export function wikiRoutes(projects) {
   ]));
 }
 
+export function layoutDocumentationTables(html) {
+  let longestExampleLabel = 0;
+  const content = html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (table) => {
+    const firstHeader = table.match(/<th\b[^>]*>([\s\S]*?)<\/th>/i)?.[1].replace(/<[^>]*>/g, '').trim();
+    const example = /^Example or folder$/i.test(firstHeader ?? '');
+    const labels = [...table.matchAll(/<tr\b[^>]*>\s*<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
+    const lengths = labels.map(([, cell]) => cell.replace(/<[^>]*>/g, '').trim().length);
+    if (example) longestExampleLabel = Math.max(longestExampleLabel, ...lengths);
+    const shortLabels = lengths.length && lengths.every((length) => length <= 64);
+    const layout = example ? ' wiki-example-table' : shortLabels ? ' wiki-label-table' : '';
+    return '<div class="wiki-table-scroll' + layout + '" tabindex="0">' + table + '</div>';
+  });
+  if (longestExampleLabel <= 48) return content;
+  const width = Math.ceil(longestExampleLabel * 0.6);
+  return content.replaceAll('class="wiki-table-scroll wiki-example-table"',
+    'class="wiki-table-scroll wiki-example-table" style="--wiki-label-min:' + width + 'rem"');
+}
+
 export function rewriteDocumentationLinks(html, routes, codePages = new Map(), codeFiles = new Map()) {
   let count = 0;
   const result = html.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, (link, label) => {

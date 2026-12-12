@@ -257,10 +257,12 @@ function initialize() {
     const repositories = new Map();
     const brochures = new Map();
     for (const card of directory.value.querySelectorAll('.project-card')) {
-      const wiki = card.querySelector('a[href^="https://github.com/DitroniX/"][href$="/wiki"]');
-      const docs = [...card.querySelectorAll('nav a')].find((anchor) => anchor.textContent.trim() === 'Docs');
-      if (!wiki) continue;
-      const repo = new URL(wiki.getAttribute('href')).pathname.split('/')[2].toLowerCase();
+      const repository = [...card.querySelectorAll('nav a[href^="https://github.com/DitroniX/"]')].find((anchor) =>
+        /^\/DitroniX\/[^/]+\/?$/i.test(new URL(anchor.getAttribute('href')).pathname));
+      if (!repository) continue;
+      const docs = card.querySelector('[data-public-wiki]') ??
+        [...card.querySelectorAll('nav a')].find((anchor) => anchor.textContent.trim() === 'Docs');
+      const repo = new URL(repository.getAttribute('href')).pathname.split('/')[2].toLowerCase();
       if (docs) {
         const home = new URL(docs.getAttribute('href'), site);
         if (home.origin === site) repositories.set(repo, home);
@@ -285,6 +287,7 @@ function initialize() {
       repository.before(link);
     }
 
+    const wikiFolders = new Set([...repositories.values()].map((home) => new URL('.', home).pathname));
     const pagesByFolder = new Map();
     const key = (name) => decodeURIComponent(name).replaceAll(' ', '-').toLowerCase();
     for (const sitemap of sitemaps) {
@@ -294,7 +297,7 @@ function initialize() {
         if (url.origin !== site) continue;
         const folder = new URL('.', url).pathname;
         const name = url.pathname.split('/').at(-1);
-        if (name && !name.endsWith('.html')) continue;
+        if (!wikiFolders.has(folder)) continue;
         if (!pagesByFolder.has(folder)) pagesByFolder.set(folder, new Map());
         const pages = pagesByFolder.get(folder);
         const slug = key(name.replace(/\.html$/, ''));

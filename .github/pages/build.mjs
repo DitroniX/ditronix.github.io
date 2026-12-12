@@ -315,7 +315,7 @@ for (const result of publishedProjects) {
       cardImages.map(({ src, alt }) => '<img src="' + escape(src) + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
-    (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' public Wiki">Wiki</a> ') +
+    (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' public Wiki" data-public-wiki>Wiki</a> ') +
     (withCode.has(repo) ? '<a href="/code/' + encodeURIComponent(repo) + '/">Code docs</a> ' : '') +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);
@@ -367,7 +367,7 @@ if (!wikiRoot) await addWrenRoutes(publicWikiRoutes);
 const codePages = new Map(codeRoutes.map((route) => [decodeURIComponent(route).toLowerCase(), route]));
 const versionedAssets = await Promise.all([
   'ditronix-footer.js', 'product-brochure-theme.css', 'ditronix-theme.css',
-  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'repository-directory.css', 'document-share.css', 'document-share.js',
+  'ditronix-site-layout.css', 'project-wiki.css', 'documentation-search.css', 'repository-directory.css', 'repository-directory.js', 'document-share.css', 'document-share.js',
 ].map(async (file) => {
   const version = createHash('sha256').update(await readFile(path.join('assets', file))).digest('hex').slice(0, 12);
   return ['/assets/' + file, version];
@@ -389,7 +389,7 @@ for (const file of (await readdir(site, { recursive: true })).filter((name) => n
       '<script src="/assets/document-share.js" defer></script></head>');
   }
   for (const [asset, version] of versionedAssets) {
-    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css|repository-directory\.css|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,
+    html = html.replaceAll(/(\/assets\/(?:ditronix-footer\.js|product-brochure-theme\.css|ditronix-theme\.css|ditronix-site-layout\.css|project-wiki\.css|documentation-search\.css|repository-directory\.(?:css|js)|document-share\.(?:css|js)))(?:\?[^"]*)?(?=")/g,
       (reference, pathname) => pathname === asset ? asset + '?v=' + version : reference);
   }
   if (url.pathname === '/repositories.html' || url.pathname.startsWith('/projects/') || url.pathname.startsWith('/code/')) {

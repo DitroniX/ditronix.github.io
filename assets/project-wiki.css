@@ -55,3 +55,17 @@ th, td { border: 1px solid #d7c9e2; padding: .4rem .6rem; text-align: start; }
   .wiki-layout { grid-template-columns: clamp(15rem, 2rem + 25vw, 22rem) minmax(0, 1fr); }
   .wiki-layout aside { border-inline-end: 1px solid #d7c9e2; padding-inline-end: 1rem; }
 }
+
+.wiki-status-banner {
+  margin-block: .5rem 1.25rem;
+  padding: .75rem 1rem;
+  border: 1px solid #8f749e;
+  border-inline-start-width: .25rem;
+  border-radius: .4rem;
+  background: #eee6f3;
+  color: #30203f;
+}
+html[data-theme="dark"] .wiki-status-banner {
+  background: #342548;
+  color: #f2e6ff;
+}

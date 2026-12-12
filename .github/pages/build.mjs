@@ -52,7 +52,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="script-src \'self\' https://www.googletagmanager.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
     '<title>' + escape(title) + ' | DitroniX</title><link rel="canonical" href="' + origin + url + '">' +
-    '<link rel="stylesheet" href="/assets/project-wiki.css"><link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
+    '<link rel="stylesheet" href="/assets/project-wiki.css?v=hold-banner"><link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
     '<link rel="stylesheet" href="/assets/document-print.css?v=page-url">' +
     '<script src="/assets/ditronix-theme.js"></script><script src="/assets/document-print.js" defer></script></head><body>' +
     '<header class="site-header"><nav aria-label="Project navigation">' +
@@ -222,7 +222,10 @@ async function renderProject([slug, project, family, description, repo, { archiv
       const id = value.replace(/<[^>]*>/g, '').toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-');
       return '<h' + level + ' id="' + escape(id) + '">' + value + '</h' + level + '>';
     });
-    const article = (statusBadge ? '<p>' + statusBadge + '</p>' : '') + (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
+    const status = onHold && name === 'Home'
+      ? '<div class="wiki-status-banner"><strong>Project on hold</strong><br>Development is paused and project details are subject to change.</div>'
+      : statusBadge ? '<p>' + statusBadge + '</p>' : '';
+    const article = status + (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
       '<footer class="document-source-footer">' + projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
       '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p></footer>';
     renderedPages.push({

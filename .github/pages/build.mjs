@@ -309,16 +309,15 @@ const wrenOverview = origin + '/WREN-Recliner-Linear-Motor-Controller-IoT-Home-A
 storefrontProjects.push({ title: 'WREN C5', documentation: wrenOverview, brochure: wrenOverview });
 await writeFile(path.join(site, 'project-sitemap.json'), JSON.stringify(storefrontProjects));
 for (const result of publishedProjects) {
-  const { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure, brochureOnly } = result;
+  const { repo, project, family, description, route, repoUrl, cardImages, index, brochure, brochureOnly } = result;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
       cardImages.map(({ src, alt }) => '<img src="' + escape(src) + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
     '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
-    (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' documentation">Docs</a> ') +
+    (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' public Wiki">Wiki</a> ') +
     (withCode.has(repo) ? '<a href="/code/' + encodeURIComponent(repo) + '/">Code docs</a> ' : '') +
-    '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a> ' +
-    '<a href="' + wiki + '"' + external + ' aria-label="' + escape(project) + ' GitHub Wiki (opens in a new tab)">Wiki</a></nav></article>';
+    '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a></nav></article>';
   if (!cardGroups.has(family)) cardGroups.set(family, []);
   cardGroups.get(family).push(card);
   sitemap.push(...index.map(({ url }) => url.slice(origin.length)));

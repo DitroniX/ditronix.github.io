@@ -24,6 +24,23 @@ body { margin: 0; }
 }
 .artwork-heading h1 { margin: 0; line-height: 1.2; }
 
+.project-card nav a,
+#repository-directory .ditronix-doc-project .ditronix-support-contact {
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0 .45rem;
+  font-size: .8rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+@media (max-width: 42rem) {
+  .project-card nav a,
+  #repository-directory .ditronix-doc-project .ditronix-support-contact {
+    padding-inline: .2rem;
+    font-size: .75rem;
+  }
+}
+
 .site-search-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
 .site-search-controls :is(input, button, .site-search-link) {
   box-sizing: border-box;

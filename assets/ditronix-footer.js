@@ -13,12 +13,11 @@ const analyticsPreference = 'ditronix-analytics';
 const analyticsDisabled = 'ga-disable-' + measurementId;
 let analyticsStarted = false;
 
-function savedAnalyticsChoice() {
+function analyticsAllowed() {
   try {
-    const choice = localStorage.getItem(analyticsPreference);
-    return choice === 'on' || choice === 'off' ? choice : null;
+    return localStorage.getItem(analyticsPreference) === 'on';
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -75,23 +74,6 @@ class DitronixFooter extends HTMLElement {
         .social-links a:hover { background: #ffffff19; }
         .social-links svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
         .copyright { text-align: center; font-size: .75rem; }
-        .consent-banner {
-          position: fixed; z-index: 20; inset: auto .75rem max(.75rem, env(safe-area-inset-bottom));
-          max-width: 42rem; margin-inline: auto; padding: .85rem 1rem;
-          border: 1px solid #a58bcc; border-radius: .75rem;
-          background: var(--ditronix-bar-background, #241841); color: #fff;
-          font: .875rem/1.45 system-ui, sans-serif;
-          box-shadow: 0 .5rem 2rem #0006;
-        }
-        .consent-banner h2 { margin: 0; font: inherit; font-weight: 700; }
-        .consent-banner p { margin: .25rem 0 .625rem; }
-        .consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-        .consent-actions button {
-          min-height: 2.75rem; padding: .375rem .65rem;
-          border: 1px solid #a58bcc; border-radius: .5rem;
-          font-weight: 650; text-decoration: none;
-        }
-        .consent-actions button:hover { background: #ffffff19; }
         dialog {
           max-width: min(26rem, calc(100% - 2rem));
           border: 1px solid #a58bcc;
@@ -125,14 +107,6 @@ class DitronixFooter extends HTMLElement {
           <a href="https://ditronix.net/">Shop</a>
         </nav>
       </footer>
-      <section class="consent-banner" aria-labelledby="consent-title" hidden>
-        <h2 id="consent-title">Analytics preferences</h2>
-        <p>Help us improve DitroniX Documentation by allowing Google Analytics to measure visits and search activity. You can change your choice under Privacy.</p>
-        <div class="consent-actions">
-          <button type="button" class="consent-accept">Accept analytics</button>
-          <button type="button" class="consent-decline">Continue without analytics</button>
-        </div>
-      </section>
       <dialog aria-labelledby="privacy-title">
         <h2 id="privacy-title">Privacy preferences</h2>
         <p>Allow Google Analytics to measure visits, downloads, outbound links, recognised search topics and search result clicks. You can change this preference at any time.</p>
@@ -149,20 +123,11 @@ class DitronixFooter extends HTMLElement {
       if (enabled) startAnalytics();
       else window[analyticsDisabled] = true;
     };
-    const banner = shadow.querySelector('.consent-banner');
-    const choice = savedAnalyticsChoice();
-    updateAnalytics(choice === 'on');
-    banner.hidden = choice !== null;
-
-    const saveChoice = (enabled) => {
+    updateAnalytics(analyticsAllowed());
+    analyticsButton.addEventListener('click', () => {
+      const enabled = analyticsButton.getAttribute('aria-pressed') !== 'true';
       try { localStorage.setItem(analyticsPreference, enabled ? 'on' : 'off'); } catch { /* Apply for this page only. */ }
       updateAnalytics(enabled);
-      banner.hidden = true;
-    };
-    shadow.querySelector('.consent-accept').addEventListener('click', () => saveChoice(true));
-    shadow.querySelector('.consent-decline').addEventListener('click', () => saveChoice(false));
-    analyticsButton.addEventListener('click', () => {
-      saveChoice(analyticsButton.getAttribute('aria-pressed') !== 'true');
     });
   }
 }

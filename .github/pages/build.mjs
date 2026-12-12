@@ -24,6 +24,8 @@ const decode = (s) => {
 const encodePath = (s) => s.split('/').map(encodeURIComponent).join('/');
 const pageKey = (s) => s.replace(/[<>:"/\\|?*]/g, '').replaceAll(' ', '-').toLowerCase();
 const external = ' target="_blank" rel="noopener"';
+const archiveFamily = 'Archived Projects';
+const archiveBadge = '<span class="archive-badge">Archived</span>';
 const cardGroups = new Map();
 const sitemap = ['/', '/sitemap.html', '/repositories.html'];
 const sitemapGroups = [];
@@ -85,7 +87,7 @@ async function renderBrochure(slug, project, destination, wikiHref) {
   return { brochure, index };
 }
 
-async function renderProject([slug, project, family, description, repo, brochureOnly = false]) {
+async function renderProject([slug, project, family, description, repo, { archived = false, brochureOnly = false } = {}]) {
   const route = '/projects/' + slug + '/';
   const destination = path.join(site, 'projects', slug);
   const repoUrl = 'https://github.com/DitroniX/' + repo;
@@ -94,7 +96,7 @@ async function renderProject([slug, project, family, description, repo, brochure
   if (brochureOnly) {
     if (!brochure) throw new Error(project + ' brochure is missing');
     await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: brochureIndex }));
-    return { repo, project, family, description, route, repoUrl, wiki, cardImages: [], index: brochureIndex, brochure, brochureOnly };
+    return { repo, project, family, description, route, repoUrl, wiki, cardImages: [], index: brochureIndex, brochure, brochureOnly, archived };
   }
   const source = path.join(sources, repo + '.wiki');
   if (!wikiRoot) execFileSync('git', ['clone', '--depth', '1', wiki.replace('/wiki', '.wiki') + '.git', source], { stdio: 'inherit' });
@@ -136,7 +138,8 @@ async function renderProject([slug, project, family, description, repo, brochure
     if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(relative)) return href;
     const [name, ...anchor] = relative.split('#');
     const match = lookup.get(pageKey(decode(name).replace(/^\.\//, '').replace(/\.(?:md|html)$/i, '')));
-    return match ? match.href + (anchor.length ? '#' + anchor.join('#') : '') : href;
+    if (match) return match.href + (anchor.length ? '#' + anchor.join('#') : '');
+    return archived && name && name !== './' ? (URL.parse(href, wiki + '/')?.href ?? href) : href;
   }
 
   function image(href) {
@@ -215,7 +218,7 @@ async function renderProject([slug, project, family, description, repo, brochure
       const id = value.replace(/<[^>]*>/g, '').toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-');
       return '<h' + level + ' id="' + escape(id) + '">' + value + '</h' + level + '>';
     });
-    const article = (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
+    const article = (archived ? '<p>' + archiveBadge + '</p>' : '') + (/<h1[\s>]/i.test(headings) ? '' : '<h1>' + escape(title) + '</h1>') + headings +
       '<footer class="document-source-footer">' + projectFooter + '<p><a href="' + wiki + '/' + encodeURIComponent(name) + '"' + external + '>Wiki source</a> · ' +
       '<a href="' + repoUrl + '"' + external + '>GitHub repository</a></p></footer>';
     renderedPages.push({
@@ -227,6 +230,7 @@ async function renderProject([slug, project, family, description, repo, brochure
   }
 
   const directByPath = new Map();
+  const unavailableImages = new Set();
   await Promise.all([...imageJobs.values()].map(async ({ href, key, local, remote, blob }) => {
     const output = path.join(destination, href);
     try {
@@ -275,20 +279,32 @@ async function renderProject([slug, project, family, description, repo, brochure
         }
         await writeFile(output, bytes);
       }
-    } catch (error) { imageErrors.push(project + ': ' + key + ' (' + error.message + ')'); }
+    } catch (error) {
+      const message = project + ': ' + key + ' (' + error.message + ')';
+      if (archived) {
+        unavailableImages.add(href);
+        console.warn('Archived image unavailable: ' + message);
+      } else imageErrors.push(message);
+    }
   }));
   await Promise.all(renderedPages.map(({ filename, html }) =>
-    writeFile(filename, html.replace(/(<img\b[^>]*?\ssrc=")([^"]+)"/gi, (tag, prefix, src) => {
-      const direct = directByPath.get(src.startsWith(route) ? src.slice(route.length) : src);
-      return direct ? prefix + escape(direct) + '"' : tag;
+    writeFile(filename, html.replace(/(<img\b[^>]*?\ssrc=")([^"]+)("[^>]*>)/gi, (tag, prefix, src, suffix) => {
+      const imagePath = src.startsWith(route) ? src.slice(route.length) : src;
+      if (unavailableImages.has(imagePath)) {
+        const alt = tag.match(/\balt="([^"]*)"/i)?.[1]?.trim();
+        return '<span class="archived-image-unavailable">Image unavailable' + (alt ? ' (' + alt + ')' : '') + '</span>';
+      }
+      const direct = directByPath.get(imagePath);
+      return direct ? prefix + escape(direct) + suffix : tag;
     }))));
+  if (unavailableImages.has(homeImage)) homeImage = undefined;
   const cardImages = logos.length
     ? logos.map(({ src, alt }) => ({ src: directByPath.get(src.slice(route.length)) ?? src, alt }))
     : homeImage ? [{ src: directByPath.get(homeImage) ?? route + homeImage, alt: '' }] : [];
   index.push(...brochureIndex);
   await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: index }));
   console.log(project + ': ' + pages.size + ' pages, ' + imageJobs.size + ' images');
-  return { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure,
+  return { repo, project, family, description, route, repoUrl, wiki, cardImages, index, brochure, archived,
     pages: new Map([...pages].map(([name, page]) => [name, page.href])) };
 }
 
@@ -314,17 +330,19 @@ const wrenOverview = origin + '/WREN-Recliner-Linear-Motor-Controller-IoT-Home-A
 storefrontProjects.push({ title: 'WREN C5', documentation: wrenOverview, brochure: wrenOverview });
 await writeFile(path.join(site, 'project-sitemap.json'), JSON.stringify(storefrontProjects));
 for (const result of publishedProjects) {
-  const { repo, project, family, description, route, repoUrl, cardImages, index, brochure, brochureOnly } = result;
+  const { repo, project, family, description, route, repoUrl, cardImages, index, brochure, brochureOnly, archived } = result;
+  const section = archived ? archiveFamily : family;
   const card = '<article class="project-card" data-search-index="' + route + 'search-index.json">' +
     (cardImages.length ? '<div class="project-card-artwork">' +
       cardImages.map(({ src, alt }) => '<img src="' + escape(src) + '" alt="' + escape(cardImages.length > 1 ? alt : '') + '">').join('') + '</div>' : '') +
-    '<div><h3>' + escape(project) + '</h3><p>' + escape(description) + '</p></div>' +
+    '<div><h3>' + escape(project) + (archived ? ' ' + archiveBadge : '') + '</h3>' +
+    (description ? '<p>' + escape(description) + '</p>' : '') + '</div>' +
     '<nav aria-label="' + escape(project) + ' links">' + (brochure ? '<a href="' + brochure + '">Brochure</a> ' : '') +
     (brochureOnly ? '' : '<a href="' + route + '" aria-label="' + escape(project) + ' public Wiki" data-public-wiki>Wiki</a> ') +
     (withCode.has(repo) ? '<a href="/code/' + encodeURIComponent(repo) + '/">Code docs</a> ' : '') +
     '<a href="' + repoUrl + '"' + external + ' aria-label="' + escape(project) + ' GitHub repository (opens in a new tab)">GitHub</a></nav></article>';
-  if (!cardGroups.has(family)) cardGroups.set(family, []);
-  cardGroups.get(family).push(card);
+  if (!cardGroups.has(section)) cardGroups.set(section, []);
+  cardGroups.get(section).push(card);
   sitemap.push(...index.map(({ url }) => url.slice(origin.length)));
   sitemapGroups.push('<section><h2><a href="' + (brochureOnly ? brochure : route) + '">' + escape(project) + '</a></h2><ul>' +
     index.map(({ title, url }) => '<li><a href="' + url + '">' + escape(title) + '</a></li>').join('') + '</ul></section>');
@@ -334,9 +352,11 @@ if (imageErrors.length) throw new Error('Broken Wiki images:\n' + imageErrors.so
 console.log('Linked ' + directImages.size + ' GitHub images directly, avoiding ' +
   (avoidedImageBytes / 1_000_000).toFixed(1) + ' MB in the Pages upload.');
 for (const [file, sections] of [
-  ['index.html', [...cardGroups].flatMap(([family, cards]) => {
+  ['index.html', [...cardGroups].sort(([a], [b]) => Number(a === archiveFamily) - Number(b === archiveFamily)).flatMap(([family, cards]) => {
     const section = '<section class="project-family"><h2>' + escape(family) +
-      '</h2><div class="project-grid">' + cards.join('\n') + '</div></section>';
+      '</h2>' +
+      (family === archiveFamily ? '<p>These projects are no longer actively maintained. Documentation and code are available for reference.</p>' : '') +
+      '<div class="project-grid">' + cards.join('\n') + '</div></section>';
     return family === 'Energy Monitors' ? [section, '<!-- MOTOR CONTROLLERS -->'] : [section];
   })],
   ['sitemap.html', sitemapGroups],
@@ -353,11 +373,17 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((url) => '  <url><loc>' + escape(origin + url) + '</loc></url>').join('\n') + '\n</urlset>\n');
 
+const archivedRepos = new Set(publishedProjects.filter(({ archived }) => archived).map(({ repo }) => repo));
+const markedDirectory = directory.replace(/<section class="ditronix-doc-project">[\s\S]*?<\/section>/g, (card) => {
+  const repo = card.match(/href="https:\/\/github\.com\/DitroniX\/([\w.-]+)"/)?.[1];
+  const clean = card.replaceAll(' ' + archiveBadge, '');
+  return archivedRepos.has(repo) ? clean.replace('</h5>', ' ' + archiveBadge + '</h5>') : clean;
+});
 const directoryPage = path.join(site, 'repositories.html');
 const directoryTemplate = await readFile(directoryPage, 'utf8');
 await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
-  .replace('<!-- REPOSITORY INVENTORY -->', () => directory.replace(
+  .replace('<!-- REPOSITORY INVENTORY -->', () => markedDirectory.replace(
     /<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"/g,
     (anchor, href) => {
       const text = readmeSearch.get(decode(new URL(href).pathname));

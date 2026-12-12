@@ -87,3 +87,24 @@ ditronix-theme label {
 
   html[data-theme="dark"] .brochure-main { background: transparent; }
 }
+
+.archive-badge {
+  display: inline-block;
+  margin-inline-start: .25em;
+  padding: .1em .45em;
+  border: 1px solid #8f749e;
+  border-radius: .35rem;
+  background: #eee6f3;
+  color: #30203f;
+  font: 650 .75rem/1.45 system-ui, sans-serif;
+  vertical-align: middle;
+}
+
+html[data-theme="dark"] .archive-badge {
+  background: #342548;
+  color: #f2e6ff;
+}
+
+.archived-image-unavailable {
+  font-style: italic;
+}

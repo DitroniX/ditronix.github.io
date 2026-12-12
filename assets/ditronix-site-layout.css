@@ -112,10 +112,6 @@ html[data-theme="dark"] .site-search-panel .site-search-panel__content {
 }
 @media (max-width: 42rem) {
   .site-search-panel__layout { grid-template-columns: minmax(0, 1fr); }
-  .site-search-panel__artwork {
-    width: min(70%, 16rem);
-    justify-self: center;
-  }
 }
 
 .site-search-controls { display: flex; flex-wrap: wrap; gap: .5rem; }

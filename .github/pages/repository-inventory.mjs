@@ -26,6 +26,9 @@ export function extractDirectory(html) {
     return card
       .replace(/<a href="\/[^"]+" data-readme-source="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"/g,
         '<a href="$1" target="_blank" rel="noopener noreferrer"')
+      .replace(/<a href="\/[^"]+" data-code-source="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/tree\/[^"<>\s]+)"([^>]*)>Code Docs<\/a>/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer"$2>Code</a>')
+      .replace(/ data-github-repository(?=>)/g, '')
       .replace(/ data-readme-text="[^"]*"/g, '');
   });
   const code = JSON.stringify(groups).replaceAll('<', '\\u003c');

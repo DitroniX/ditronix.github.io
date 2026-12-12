@@ -33,6 +33,15 @@ body { margin: 0; }
   line-height: 1.25;
   white-space: nowrap;
 }
+.project-card nav a[href^="https://github.com/DitroniX/"]::before,
+#repository-directory a[data-github-repository]::before {
+  content: "";
+  flex: 0 0 .875rem;
+  height: .875rem;
+  background-color: currentColor;
+  mask: url("/assets/github-mark.svg") center / contain no-repeat;
+}
+#repository-directory a[data-github-repository] { gap: .25rem; }
 @media (max-width: 42rem) {
   .project-card nav a,
   #repository-directory .ditronix-doc-project .ditronix-support-contact {

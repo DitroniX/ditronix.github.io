@@ -6,8 +6,8 @@ function initialize() {
   const projects = [...root.querySelectorAll('.ditronix-doc-project')];
   if (!search || !projects.length || !search.hidden) return;
   const repositoryActions = projects.flatMap((project) => {
-    const repository = [...project.querySelectorAll('a.ditronix-support-contact')]
-      .find((anchor) => anchor.textContent.trim() === 'Repository');
+    const repository = project.querySelector('[data-github-repository]') ??
+      [...project.querySelectorAll('a.ditronix-support-contact')].find((anchor) => anchor.textContent.trim() === 'Repository');
     if (!repository) return [];
     const row = repository.parentElement;
     row.style.gap = 'var(--repository-action-gap, .4em .6em)';

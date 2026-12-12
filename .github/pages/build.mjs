@@ -388,11 +388,20 @@ await writeFile(path.join(site, 'sitemap.xml'), '<?xml version="1.0" encoding="U
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemap.map((url) => '  <url><loc>' + escape(origin + url) + '</loc></url>').join('\n') + '\n</urlset>\n');
 
+const publishedCodeRoutes = new Set(codeRoutes);
 const repositoryBadges = new Map(publishedProjects.map(({ repo, statusBadge }) => [repo, statusBadge]));
 const markedDirectory = directory.replace(/<section class="ditronix-doc-project">[\s\S]*?<\/section>/g, (card) => {
   const repo = card.match(/href="https:\/\/github\.com\/DitroniX\/([\w.-]+)"/)?.[1];
   if (repo === 'ditronix.github.io') return '';
-  const clean = card.replaceAll(' ' + archiveBadge, '').replaceAll(' ' + holdBadge, '');
+  const route = '/code/' + encodeURIComponent(repo) + '/';
+  const clean = card.replaceAll(' ' + archiveBadge, '').replaceAll(' ' + holdBadge, '')
+    .replace(/<a\b([^>]*class="ditronix-support-contact"[^>]*)>(?:Repository|GitHub)<\/a>/,
+      '<a$1 data-github-repository>GitHub</a>')
+    .replace(/<a href="([^"]+)"([^>]*class="ditronix-support-contact"[^>]*)>Code(?: on GitHub)?<\/a>/,
+      (link, href, attributes) => publishedCodeRoutes.has(route)
+        ? '<a href="' + route + '" data-code-source="' + href + '"' +
+          attributes.replace(/\s+(?:target|rel)="[^"]*"/g, '') + '>Code Docs</a>'
+        : link.replace(/>Code<\/a>$/, '>Code on GitHub</a>'));
   const badge = repositoryBadges.get(repo);
   return badge ? clean.replace('</h5>', ' ' + badge + '</h5>') : clean;
 });

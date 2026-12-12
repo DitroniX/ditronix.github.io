@@ -5,6 +5,14 @@ function initialize() {
   const search = filter?.querySelector('.ditronix-doc-filter__search');
   const projects = [...root.querySelectorAll('.ditronix-doc-project')];
   if (!search || !projects.length || !search.hidden) return;
+  const repositoryActions = projects.flatMap((project) => {
+    const repository = [...project.querySelectorAll('a.ditronix-support-contact')]
+      .find((anchor) => anchor.textContent.trim() === 'Repository');
+    if (!repository) return [];
+    const row = repository.parentElement;
+    row.append(repository);
+    return [{ row, repository }];
+  });
 
   const input = filter.querySelector('input');
   const clear = filter.querySelector('button');
@@ -274,9 +282,7 @@ function initialize() {
       }
     }
 
-    for (const project of projects) {
-      const repository = project.querySelector('a.ditronix-support-contact[href^="https://github.com/DitroniX/"]');
-      if (!repository) continue;
+    for (const { row, repository } of repositoryActions) {
       const repo = new URL(repository.href).pathname.split('/')[2].toLowerCase();
       const url = brochures.get(repo);
       if (!url) continue;
@@ -284,7 +290,7 @@ function initialize() {
       link.className = repository.className;
       link.href = url;
       link.textContent = 'Brochure';
-      repository.before(link);
+      row.prepend(link);
     }
 
     const wikiFolders = new Set([...repositories.values()].map((home) => new URL('.', home).pathname));

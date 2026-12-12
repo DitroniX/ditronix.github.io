@@ -1,3 +1,5 @@
+import { countPublishedDocumentation } from './documentation-totals.js';
+
 const root = document.querySelector('#repository-directory');
 
 function initialize() {
@@ -105,11 +107,13 @@ function initialize() {
 
   const wikiTotal = documents.filter((item) => item.type === 'Wiki page').length;
   const exampleTotal = documents.filter((item) => item.type === 'Code example').length;
-  let brochureTotal;
+  let publishedCounts;
   const librarySummary = () => [
-    entries.length + ' repositories',
-    (documents.length - wikiTotal - exampleTotal) + ' documents',
-    ...(brochureTotal === undefined ? [] : [brochureTotal + (brochureTotal === 1 ? ' brochure' : ' brochures')]),
+    entries.length + (entries.length === 1 ? ' project' : ' projects'),
+    ...(publishedCounts ? [
+      publishedCounts.documentationPages + (publishedCounts.documentationPages === 1 ? ' documentation page' : ' documentation pages'),
+      publishedCounts.brochures + (publishedCounts.brochures === 1 ? ' brochure' : ' brochures'),
+    ] : []),
     pdfs.size + (pdfs.size === 1 ? ' repository PDF' : ' repository PDFs'),
     wikiTotal + ' wiki pages',
     codeFolders.length + ' code folders',
@@ -272,9 +276,7 @@ function initialize() {
       loadPage(wren + 'sitemap.xml', 'text/xml'),
     ]);
     if (sitemaps.every(({ status }) => status === 'fulfilled')) {
-      const brochurePaths = sitemaps.flatMap(({ value }) =>
-        [...value.querySelectorAll('loc')].map((entry) => new URL(entry.textContent.trim()).pathname));
-      brochureTotal = new Set(brochurePaths.filter((pathname) => /\.pdf$/i.test(pathname))).size;
+      publishedCounts = countPublishedDocumentation(sitemaps.map(({ value }) => value));
       if (!input.value.trim()) update();
     }
     if (directory.status !== 'fulfilled') return;

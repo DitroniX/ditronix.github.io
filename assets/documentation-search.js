@@ -1,3 +1,5 @@
+import { countPublishedDocumentation } from './documentation-totals.js';
+
 const form = document.querySelector('.documentation-search form');
 const input = form.querySelector('input');
 const clear = form.querySelector('button');
@@ -15,19 +17,16 @@ async function showLibraryCounts() {
     const index = new URL(endpoint, location.href);
     if (!index.pathname.startsWith('/projects/')) projectSitemaps.add(new URL('sitemap.xml', index).pathname);
   }
-  const lists = await Promise.all([...projectSitemaps].map(async (path) => {
+  const sitemaps = await Promise.all([...projectSitemaps].map(async (path) => {
     const response = await fetch(path, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Documentation sitemap unavailable');
-    const sitemap = new DOMParser().parseFromString(await response.text(), 'text/xml');
-    return [...sitemap.querySelectorAll('loc')].map((entry) => new URL(entry.textContent.trim()).pathname);
+    return new DOMParser().parseFromString(await response.text(), 'text/xml');
   }));
-  const paths = [...new Set(lists.flat())].filter((path) =>
-    path !== '/' && path !== '/repositories.html' && !path.endsWith('/sitemap.html'));
-  const brochures = paths.filter((path) => /\.pdf$/i.test(path)).length;
+  const { brochures, documentationPages } = countPublishedDocumentation(sitemaps);
   const { wikiPages, codeFolders, codeExamples, repositoryPdfs } = libraryCounts.dataset;
   const totals = [
     [endpoints.length, 'project', 'projects'],
-    [paths.length - brochures, 'documentation page', 'documentation pages'],
+    [documentationPages, 'documentation page', 'documentation pages'],
     [brochures, 'brochure', 'brochures'],
     ...(repositoryPdfs === undefined ? [] : [[Number(repositoryPdfs), 'repository PDF', 'repository PDFs']]),
     ...(wikiPages === undefined ? [] : [[Number(wikiPages), 'wiki page', 'wiki pages']]),

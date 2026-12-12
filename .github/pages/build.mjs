@@ -62,7 +62,7 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<ditronix-footer></ditronix-footer><script src="/assets/ditronix-footer.js?v=files-nav" defer></script></body></html>';
 }
 
-async function renderBrochure(slug, project, destination) {
+async function renderBrochure(slug, project, destination, wikiHref) {
   if (!brochureProjects.has(slug)) return { brochure: '', index: [] };
   const brochure = '/projects/' + slug + '/brochure/';
   const source = path.join('brochures', slug);
@@ -72,6 +72,9 @@ async function renderBrochure(slug, project, destination) {
     .replace('</title>', '</title><script src="/assets/ditronix-theme.js"></script>' +
       '<link rel="stylesheet" href="/assets/ditronix-theme.css?v=purple-links">' +
       '<link rel="stylesheet" href="/assets/product-brochure-theme.css">')
+    .replace(/(<header\b[^>]*>\s*)(<a\b[^>]*>[\s\S]*?<\/a>)/i, (_, header, logo) =>
+      header + '<div class="brochure-brand">' + logo + '<a class="button brochure-wiki no-print" href="' +
+      escape(wikiHref) + '" aria-label="' + escape(project + ' Wiki') + '">Wiki</a></div>')
     .replace('</header>', '<ditronix-theme class="no-print"></ditronix-theme></header>');
   await writeFile(path.join(destination, 'brochure', 'index.html'), themed);
   const index = [{ title: project + ' Product Overview', url: origin + brochure,
@@ -87,7 +90,7 @@ async function renderProject([slug, project, family, description, repo, brochure
   const destination = path.join(site, 'projects', slug);
   const repoUrl = 'https://github.com/DitroniX/' + repo;
   const wiki = repoUrl + '/wiki';
-  const { brochure, index: brochureIndex } = await renderBrochure(slug, project, destination);
+  const { brochure, index: brochureIndex } = await renderBrochure(slug, project, destination, brochureOnly ? wiki : route);
   if (brochureOnly) {
     if (!brochure) throw new Error(project + ' brochure is missing');
     await writeFile(path.join(destination, 'search-index.json'), JSON.stringify({ project, pages: brochureIndex }));

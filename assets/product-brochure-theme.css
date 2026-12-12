@@ -41,8 +41,19 @@
     background: #503568;
   }
 
-  html[data-theme="dark"] :is(main > header > a img, .board-logo) {
+  html[data-theme="dark"] :is(main > header > a img, .brochure-brand img, .board-logo) {
     background: #fff;
     border-radius: .25rem;
   }
+}
+
+.brochure-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+@media print {
+  .brochure-brand { display: contents; }
+  .brochure-brand .brochure-wiki { display: none !important; }
 }

@@ -282,8 +282,10 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           const description = descriptions.get(decodePath(destination.pathname));
           if (description) overview = '<p>' + escape(description) + '</p>';
         }
+        const exampleFiles = examples.get(key) ?? [];
         const fileLinks = [];
-        for (const example of examples.get(key) ?? []) {
+        let inlineSketch = '';
+        for (const example of exampleFiles) {
           const { href, name } = example;
           const fallback = () => fileLinks.push(sourceLink(href, name));
           if (!live || !/^[^/\\]+\.ino$/i.test(name)) {
@@ -319,11 +321,17 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           const output = path.join(site, decodeURIComponent(download));
           await mkdir(path.dirname(output), { recursive: true });
           await writeFile(output, bytes);
+          const actions = '<a href="' + escape(download) + '" download="' + escape(name) + '">Download .ino</a> · ' +
+            sourceLink(href, 'View on GitHub');
+          const code = displayNote + '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>';
           await writePage(preview, name,
-            overview + '<p><a href="' + escape(download) + '" download="' + escape(name) + '">Download .ino</a> · ' +
-            sourceLink(href, 'View on GitHub') + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
-            displayNote + '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>', codeSidebar(folder));
-          fileLinks.push(pageLink(preview, name));
+            overview + '<p>' + actions + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
+            code, codeSidebar(folder));
+          if (exampleFiles.length === 1) {
+            inlineSketch = '<section><h2>' + escape(name) + '</h2><p>' + actions + '</p>' + code + '</section>';
+          } else {
+            fileLinks.push(pageLink(preview, name));
+          }
           routes.push(preview);
           publishedSketches.set(decodePath(new URL(href).pathname), preview);
         }
@@ -334,7 +342,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const index = documents && !hasSourceIndex ? resourceSections(resourceKind(folder), documents) : '';
         const footer = documents && !body.includes('STEM technology for the community')
           ? '<footer class="document-source-footer"><p>DitroniX · STEM technology for the community · ' + escape(project) + '</p></footer>' : '';
-        await writePage(route, project + ' · ' + folder, overview + introductory + body + index + links + files + footer, codeSidebar(folder));
+        await writePage(route, project + ' · ' + folder, overview + introductory + inlineSketch + body + index + links + files + footer, codeSidebar(folder));
       });
     }
   }

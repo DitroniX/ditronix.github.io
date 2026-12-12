@@ -21,6 +21,10 @@ html[data-theme="dark"] #repository-directory {
 .ditronix-doc-filter__search { flex: 1 1 22rem; min-width: 0; }
 .ditronix-doc-filter__search label { display: block; margin-block-end: .375rem; }
 .repository-directory-artwork { display: block; width: clamp(10rem, 30%, 20rem); height: auto; border-radius: .65rem; margin-inline-start: auto; }
+@media (max-width: 36rem) {
+  .ditronix-doc-filter__search { flex-basis: 100%; }
+  .repository-directory-artwork { width: min(70%, 16rem); margin-inline: auto; }
+}
 #repository-directory summary { cursor: pointer; }
 .ditronix-doc-filter__status { margin: .3rem 0 0; font-size: .9rem; }
 #repository-directory .ditronix-support-contact {

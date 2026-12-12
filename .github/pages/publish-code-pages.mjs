@@ -148,7 +148,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     }
     if (attributes.includes(' data-code-example=""')) {
       if (!examples.has(key)) examples.set(key, []);
-      examples.get(key).push(pageLink(href, name));
+      examples.get(key).push({ href, name });
     }
   }
 
@@ -245,7 +245,38 @@ export async function publishCodePages({ site, groups, directory, render, live, 
           + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
         const body = await renderPublishedReadme(repo, branch, folders, file, route);
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
-        const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
+        const exampleFiles = examples.get(key) ?? [];
+        const pilot = live && docs === '/projects/espkite/' && folder === 'Code/Arduino/ADC_DCV_Test'
+          ? exampleFiles.find(({ name }) => name === 'ADC_DCV_Test.ino') : undefined;
+        let preview;
+        if (pilot) {
+          const url = raw + repo + '/' + encodePath(branch) + '/' + encodePath(folder + '/' + pilot.name);
+          let bytes;
+          let sketch;
+          try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            bytes = new Uint8Array(await response.arrayBuffer());
+            if (!bytes.length || bytes.length > 128_000 || bytes.includes(0)) throw new Error('Unexpected sketch format');
+            sketch = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          } catch (error) {
+            console.warn('Could not read ESPKite example preview: ' + error.message + '; retaining the GitHub link.');
+          }
+          if (sketch) {
+            preview = route + 'sketch/';
+            const download = route + encodePath(pilot.name);
+            const output = path.join(site, decodeURIComponent(download));
+            await mkdir(path.dirname(output), { recursive: true });
+            await writeFile(output, bytes);
+            await writePage(preview, pilot.name,
+              '<p><a href="' + escape(download) + '" download="' + escape(pilot.name) + '">Download .ino</a> · ' +
+              pageLink(pilot.href, 'View on GitHub') + ' · ' + pageLink(route, 'Back to example folder') + '</p>' +
+              '<pre tabindex="0"><code>' + escape(sketch) + '</code></pre>', codeSidebar(folder));
+            routes.push(preview);
+          }
+        }
+        const files = exampleFiles.length ? '<h2>Example files</h2>' + list(exampleFiles.map((example) =>
+          pageLink(example === pilot && preview ? preview : example.href, example.name))) : '';
         const documents = projectResources.get(folder);
         const sourceKey = file && '/DitroniX/' + repo + '/blob/' + branch + '/' + file;
         const hasSourceIndex = publishedReadmes.get(sourceKey)?.resourceGuide || (aqil && body.trim());

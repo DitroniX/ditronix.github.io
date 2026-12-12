@@ -54,3 +54,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  check-live:
+    name: Check live search with analytics off
+    needs: deploy
+    if: github.event_name == 'schedule' && !cancelled() || needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm install --prefix .github/pages --no-save --no-package-lock --ignore-scripts playwright-core@1.58.2
+      - run: node .github/pages/check-live-search.mjs

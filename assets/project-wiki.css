@@ -14,6 +14,22 @@ body { margin: 0; }
 .site-header { background: var(--ditronix-bar-background, #241841); color: #fff; border-radius: 0 0 .75rem .75rem; }
 .site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .site-header a { color: inherit; }
+.project-shop-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.project-shop-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: .25rem .65rem;
+  border: 1px solid #9c8db9;
+  border-radius: .4rem;
+  background: var(--ditronix-button-background, #39274e);
+  font: 600 .875rem/1.4 system-ui, sans-serif;
+  text-decoration: none;
+}
+.project-shop-links a:hover { text-decoration: underline; }
+@media (max-width: 48rem) {
+  .project-shop-links { flex-basis: 100%; }
+}
 .site-header nav > :is(ditronix-theme, .document-share-tools) { margin-inline-start: auto; }
 .site-logo { display: inline-flex; align-items: center; }
 .site-logo img { display: block; width: 7rem; height: auto; }

@@ -9,7 +9,8 @@ import { publishCodePages } from './publish-code-pages.mjs';
 import { addWrenRoutes, rewriteDocumentationLinks, wikiRoutes } from './documentation-links.mjs';
 
 const origin = 'https://ditronix.github.io';
-const siteHeader = await readFile('.github/pages/site-header.html', 'utf8');
+const shopLinks = (await readFile('.github/pages/shop-links.html', 'utf8')).trim();
+const siteHeader = (await readFile('.github/pages/site-header.html', 'utf8')).replace('<!-- SHOP LINKS -->', shopLinks);
 const [wikiRoot, site = 'site', repositoryRoot] = process.argv.slice(2);
 const sources = wikiRoot ?? await mkdtemp(path.join(tmpdir(), 'ditronix-wikis-'));
 const projects = JSON.parse((await readFile('.github/pages/projects.json', 'utf8')).replace(/^\uFEFF/, ''));
@@ -52,7 +53,8 @@ function shell(title, url, project, wiki, logos, navigation, body) {
     '<script src="/assets/ditronix-theme.js"></script><script src="/assets/document-print.js" defer></script></head><body>' +
     '<header class="site-header"><nav aria-label="Project navigation">' +
     '<a class="site-logo" href="/" aria-label="DitroniX Documentation home"><img src="/ditronix-logo.png" alt="DitroniX"></a>' +
-    projectBrand + '<a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
+    projectBrand + '<div class="project-shop-links">' + shopLinks + '</div>' +
+    '<a href="' + wiki + '"' + external + '>GitHub Wiki</a>' +
     '<div class="document-tools"><button class="document-print" type="button">Print</button><ditronix-theme></ditronix-theme></div></nav></header>' +
     '<main class="wiki-layout">' + navigation + '<article>' + body + '</article>' +
     '<footer class="document-print-footer"><a href="' + escape(origin + url) + '">' + escape(origin + url) +

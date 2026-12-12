@@ -323,7 +323,7 @@ const projectCode = new Map(publishedProjects.filter(({ repo }) => withCode.has(
   .map(({ route, repo }) => [route, '/code/' + encodeURIComponent(repo) + '/']));
 const codeProjectRoutes = new Map(publishedProjects.map(({ repo, route, brochureOnly, brochure }) =>
   [repo, brochureOnly ? brochure : route]));
-const { routes: codeRoutes, readmeSearch } = await publishCodePages({
+const { routes: codeRoutes, publishedReadmes } = await publishCodePages({
   site, groups: codeGroups, directory, render: shell, live: !wikiRoot, projectRoutes: codeProjectRoutes,
 });
 sitemap.push(...codeRoutes);
@@ -396,10 +396,13 @@ const directoryTemplate = await readFile(directoryPage, 'utf8');
 await writeFile(directoryPage, directoryTemplate
   .replace('<!-- SITE HEADER -->', () => siteHeader.replace('<!-- PAGE TITLE -->', 'Files and Code Folders'))
   .replace('<!-- REPOSITORY INVENTORY -->', () => markedDirectory.replace(
-    /<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"/g,
-    (anchor, href) => {
-      const text = readmeSearch.get(decode(new URL(href).pathname));
-      return text ? anchor + ' data-readme-text="' + escape(encodeURIComponent(text.toWellFormed())) + '"' : anchor;
+    /<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g,
+    (anchor, href, attributes) => {
+      const readme = publishedReadmes.get(decode(new URL(href).pathname));
+      if (!readme) return anchor;
+      const localAttributes = attributes.replace(/\s+(?:target|rel)="[^"]*"/g, '');
+      return '<a href="' + escape(readme.route) + '" data-readme-source="' + escape(href) +
+        '" data-readme-text="' + escape(encodeURIComponent(readme.text.toWellFormed())) + '"' + localAttributes + '>';
     })));
 
 const publicWikiRoutes = wikiRoutes(publishedProjects.filter(({ brochureOnly }) => !brochureOnly));

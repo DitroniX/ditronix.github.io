@@ -89,11 +89,11 @@ function initialize() {
       pdfs.get(key).push({ link, name, project, text: normalize(link.textContent + ' ' + name) });
     }
     for (const link of project.querySelectorAll('li > a:not([data-pdf])')) {
-      const url = new URL(link.href);
+      const url = new URL(link.dataset.readmeSource || link.href);
       const type = link.hasAttribute('data-code-example') ? 'Code example'
         : url.pathname.includes('/blob/') ? 'Repository document' : 'Wiki page';
       const path = decodeURIComponent(url.pathname).split('/').slice(3).join(' ');
-      const codeDocs = type === 'Code example' || /\/readme(?:\.(?:md|markdown|txt))?$/i.test(url.pathname)
+      const codeDocs = type === 'Code example'
         ? webCodeLinks.get(decodeURIComponent(url.pathname.slice(0, url.pathname.lastIndexOf('/')))) : undefined;
       const readme = link.dataset.readmeText ? decodeURIComponent(link.dataset.readmeText) : '';
       const text = normalize([link.textContent, name, path, readme].join(' '));

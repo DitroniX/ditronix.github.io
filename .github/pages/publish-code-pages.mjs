@@ -99,7 +99,7 @@ function renderReadme(markdown, branchRoot, sourcePath, folders, repo) {
 export async function publishCodePages({ site, groups, directory, render, live, projectRoutes }) {
   const routes = ['/code/'];
   const catalogue = [];
-  const readmeSearch = new Map();
+  const publishedReadmes = new Map();
   const readmes = new Map();
   const examples = new Map();
   for (const [, href, attributes] of directory.matchAll(/<a href="(https:\/\/github\.com\/DitroniX\/[\w.-]+\/blob\/[^"<>\s]+)"([^>]*)>/g)) {
@@ -115,6 +115,25 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
 
   const jobs = [];
+  const renderPublishedReadme = async (repo, branch, folders, file, route) => {
+    if (!live || !file) return '';
+    const branchRoot = raw + repo + '/' + encodePath(branch) + '/';
+    const source = new URL(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file));
+    const url = new URL(encodePath(file), branchRoot);
+    let markdown;
+    try {
+      markdown = await loadReadme(url);
+    } catch (error) {
+      console.warn(error.message + '; retaining the GitHub link.');
+      return '';
+    }
+    const body = renderReadme(markdown, branchRoot, file, folders, repo);
+    if (body.trim()) {
+      const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16000);
+      publishedReadmes.set(decodePath(source.pathname), { route, text });
+    }
+    return body;
+  };
   const writePage = async (route, title, body) => {
     const destination = path.join(site, decodeURIComponent(route), 'index.html');
     await mkdir(path.dirname(destination), { recursive: true });
@@ -128,7 +147,6 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   for (const { repo, branch, paths } of groups) {
     const folders = new Set(paths.filter(validFolder));
     if (!folders.size) continue;
-    const branchRoot = raw + repo + '/' + encodePath(branch) + '/';
     const repoRoute = folderRoute(repo);
     const docs = projectRoutes.get(repo);
     const repoTitle = repo + ' code examples';
@@ -145,6 +163,20 @@ export async function publishCodePages({ site, groups, directory, render, live, 
     catalogue.push(pageLink(repoRoute, repo));
     jobs.push(() => writePage(repoRoute, repoTitle,
       '<p>' + pageLink(github + repo, 'GitHub repository') + (docs ? ' · ' + pageLink(docs, 'Project documentation') : '') + '</p>' + folderLinks('')));
+    if (repo === 'AQIL-ESP32-C6-SX1262-LoRa-Air-Quality-Monitor-IoT-Weather-Station') {
+      const rootReadme = readmes.get('/DitroniX/' + repo + '/blob/' + branch);
+      if (rootReadme) jobs.push(async () => {
+        const file = decodePath(rootReadme);
+        const route = '/projects/aqil/repository-readme/';
+        const body = await renderPublishedReadme(repo, branch, folders, file, route);
+        if (!body.trim()) return;
+        routes.push(route);
+        const source = github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file);
+        await writePage(route, 'AQIL repository README',
+          '<p>' + pageLink(source, 'View README on GitHub') +
+          (docs ? ' · ' + pageLink(docs, 'AQIL documentation') : '') + '</p>' + body);
+      });
+    }
     for (const folder of folders) {
       const route = folderRoute(repo, folder);
       const encoded = encodePath(folder);
@@ -158,14 +190,7 @@ export async function publishCodePages({ site, groups, directory, render, live, 
         const file = readme && folder + '/' + decodeURIComponent(readme);
         const introductory = '<p>' + pageLink(up, 'Parent code index') + ' · ' + pageLink(source, 'Browse source on GitHub')
           + (file ? ' · ' + pageLink(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file), 'README on GitHub') : '') + '</p>';
-        const body = live && file
-          ? renderReadme(await loadReadme(new URL(encodePath(file), branchRoot)), branchRoot, file, folders, repo)
-          : '';
-        if (file && body) {
-          const readmeUrl = new URL(github + repo + '/blob/' + encodePath(branch) + '/' + encodePath(file));
-          const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16000);
-          readmeSearch.set(decodePath(readmeUrl.pathname), text);
-        }
+        const body = await renderPublishedReadme(repo, branch, folders, file, route);
         const links = children.has(folder) ? '<h2>Code folders</h2>' + folderLinks(folder) : '';
         const files = examples.has(key) ? '<h2>Example files</h2>' + list(examples.get(key)) : '';
         await writePage(route, repo + ' · ' + folder, introductory + body + links + files);
@@ -178,5 +203,5 @@ export async function publishCodePages({ site, groups, directory, render, live, 
   }
   await writePage('/code/', 'Code documentation', list(catalogue));
   console.log('Published ' + routes.length + ' code documentation and folder pages.');
-  return { routes, readmeSearch };
+  return { routes, publishedReadmes };
 }

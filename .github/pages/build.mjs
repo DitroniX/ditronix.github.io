@@ -33,7 +33,7 @@ let avoidedImageBytes = 0;
 
 await mkdir(site, { recursive: true });
 for (const name of await readdir('.')) {
-  if (['assets', 'index.html', 'sitemap.html', 'repositories.html', 'robots.txt'].includes(name) ||
+  if (['assets', 'index.html', '404.html', 'sitemap.html', 'repositories.html', 'robots.txt'].includes(name) ||
       /^ditronix-.*\.(png|gif|webp)$/.test(name) || name === '.nojekyll') {
     await cp(name, path.join(site, name), { recursive: true });
   }
